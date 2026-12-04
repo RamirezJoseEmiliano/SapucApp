@@ -10,7 +10,7 @@ using SapucApp.Api.Enums;
         public CategoriaServicio Categoria { get; set; }
 
 
-        [Column(TypeName = "decimnal(18,2)")] // data annotation que define el tipo de dado en SQL Server
+        [Column(TypeName = "decimal(18,2)")] // data annotation que define el tipo de dado en SQL Server
         public decimal Precio { get; set; }
 
         public string ImagenUrl { get; set; } = string.Empty;
