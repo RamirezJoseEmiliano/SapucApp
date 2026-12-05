@@ -1,6 +1,9 @@
 @SapucApp.Api_HostAddress = http://localhost:5145
 
-GET {{SapucApp.Api_HostAddress}}/weatherforecast/
+### Listar servicios aprobados (Catálogo Turista)
+GET {{SapucApp.Api_HostAddress}}/api/servicios
 Accept: application/json
 
-###
+### Listar reservas del turista
+GET {{SapucApp.Api_HostAddress}}/api/reservas/mis-reservas
+Accept: application/json
