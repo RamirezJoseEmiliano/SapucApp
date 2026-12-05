@@ -18,6 +18,7 @@
         public string NombreTurista { get; set; } = string.Empty;
         public string NombrePrestador { get; set; } = string.Empty;
         public DateOnly Fecha { get; set; }
+        public int CantidadLugares { get; set; }
         public string Estado { get; set; } = string.Empty;
         public string? WhatsappUrl { get; set; }
     }

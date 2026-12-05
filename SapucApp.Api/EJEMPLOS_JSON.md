@@ -8,7 +8,7 @@
   "descripcion": "Cabaña equipada para 4 personas con desayuno regional incluido.",
   "categoria": "Alojamiento",
   "precio": 45000.00,
-  "imagenUrl": "[https://ejemplo.com/cabana-ibera.jpg](https://ejemplo.com/cabana-ibera.jpg)",
+  "imagenUrl": "https://placehold.co/800x500/2e7d32/ffffff/png?text=Cabana+Ibera",
   "zona": "Colonia Carlos Pellegrini",
   "latitud": -28.5361,
   "longitud": -57.1725,
