@@ -4,6 +4,12 @@ using SapucApp.Api.Enums;
 namespace SapucApp.Api.DTOs
 {
 
+    public class DisponibilidadServicioDto
+    {
+        public DateOnly Fecha { get; set; }
+        public int CupoTotal { get; set; }
+    }
+
     // formulario de ingreso
     public class CrearServicioDto
     {
@@ -11,11 +17,11 @@ namespace SapucApp.Api.DTOs
         public string Descripcion { get; set; } = string.Empty;
         public CategoriaServicio Categoria { get; set; }
         public decimal Precio { get; set; }
-        public string ImagenUrl { get; set; } = string.Empty;
+        public List<string> Fotos { get; set; } = new();
         public string Zona { get; set; } = string.Empty;
         public double Latitud { get; set; }
         public double Longitud { get; set; }
-        public int CuposMaximos { get; set; }
+        public List<DisponibilidadServicioDto> Disponibilidades { get; set; } = new();
 
     }
 
@@ -28,13 +34,15 @@ namespace SapucApp.Api.DTOs
         public string Descripcion { get; set; } = string.Empty;
         public string Categoria { get; set; } = string.Empty;
         public decimal Precio { get; set; }
-        public string ImagenUrl { get; set; } = string.Empty;
+        public List<string> Fotos { get; set; } = new();
         public string Zona { get; set; } = string.Empty;
         public double Latitud { get; set; }
         public double Longitud { get; set; }
-        public int CuposMaximos { get; set; }
-        public int CuposDisponibles { get; set; }
-        public string Estado { get; set; } = string.Empty;
+        public List<DisponibilidadServicioDto> Disponibilidades { get; set; } = new();
+        public DateOnly? FechaCupos { get; set; }
+        public int? CuposDisponibles { get; set; }
+        public string EstadoModeracion { get; set; } = string.Empty;
+        public string EstadoPublicacion { get; set; } = string.Empty;
         public string NombrePrestador { get; set; } = string.Empty;
 
     }

@@ -8,13 +8,21 @@
   "descripcion": "Cabaña equipada para 4 personas con desayuno regional incluido.",
   "categoria": "Alojamiento",
   "precio": 45000.00,
-  "imagenUrl": "https://placehold.co/800x500/2e7d32/ffffff/png?text=Cabana+Ibera",
+  "fotos": [
+    "[https://placehold.co/800x500/2e7d32/ffffff/png?text=Cabana+Frente](https://placehold.co/800x500/2e7d32/ffffff/png?text=Cabana+Frente)",
+    "[https://placehold.co/800x500/1565c0/ffffff/png?text=Cabana+Interior](https://placehold.co/800x500/1565c0/ffffff/png?text=Cabana+Interior)"
+  ],
   "zona": "Colonia Carlos Pellegrini",
   "latitud": -28.5361,
   "longitud": -57.1725,
-  "cuposMaximos": 4,
+  "disponibilidades": [
+    { "fecha": "2027-01-09", "cupoTotal": 4 },
+    { "fecha": "2027-01-10", "cupoTotal": 4 }
+  ],
+  "fechaCupos": "2027-01-09",
   "cuposDisponibles": 2,
-  "estado": "Aprobado",
+  "estadoModeracion": "Aprobado",
+  "estadoPublicacion": "Activa",
   "nombrePrestador": "Carlos Gómez"
 }
 ```
@@ -27,7 +35,7 @@
   "tituloServicio": "Cabaña frente a los Esteros del Iberá",
   "nombreTurista": "Laura Fernández",
   "nombrePrestador": "Carlos Gómez",
-  "fecha": "2026-12-20",
+  "fecha": "2027-01-09",
   "cantidadLugares": 2,
   "estado": "Pendiente",
   "whatsappUrl": null

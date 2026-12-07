@@ -13,18 +13,20 @@ using SapucApp.Api.Enums;
         [Column(TypeName = "decimal(18,2)")] // data annotation que define el tipo de dado en SQL Server
         public decimal Precio { get; set; }
 
-        public string ImagenUrl { get; set; } = string.Empty;
         public double Latitud { get; set; }
         public double Longitud { get; set; }
         public string Zona { get; set; } = string.Empty;
-        public int CuposMaximos { get; set; }
-        public EstadoServicio Estado { get; set; } = EstadoServicio.Pendiente;
+
+        public EstadoServicio EstadoModeracion { get; set; } = EstadoServicio.Pendiente;
+        public EstadoPublicacion EstadoPublicacion { get; set; } = EstadoPublicacion.Activa;
 
         // FK hacia el prestador duenio del servicio
         public int PrestadorId { get; set; }
         public Usuario Prestador { get; set; } = null!;
 
-        // relacion con las reservas
+        // relaciones
         public ICollection<Reserva> Reservas { get; set; } = new List<Reserva>();
+        public ICollection<DisponibilidadServicio> Disponibilidades { get; set; } = new List<DisponibilidadServicio>();
+
     }
 
