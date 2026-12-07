@@ -53,6 +53,6 @@ namespace SapucApp.Api.DTOs
     // envia el Administrador
     public class ModerarServicioDto
     {
-        public bool Aprobar { get; set; }
+        public required bool Aprobar { get; set; }
     }
 }

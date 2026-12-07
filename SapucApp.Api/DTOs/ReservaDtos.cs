@@ -29,6 +29,6 @@ namespace SapucApp.Api.DTOs
 
     public class CambiarEstadoReservaDto
     {
-        public bool Confirmar { get; set; }
+        public required bool Confirmar { get; set; }
     }
 }
