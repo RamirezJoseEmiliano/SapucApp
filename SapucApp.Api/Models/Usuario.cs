@@ -17,6 +17,6 @@ namespace SapucApp.Api.Models
         // relaciones prestador -> servicios    turista -> reserva
         public ICollection<Servicio> ServiciosPublicados { get; set; } = new List<Servicio>();
         public ICollection<Reserva> ReservasRealizadas { get; set; } = new List<Reserva>();
-        public ICollection<Reserva> Reservas { get; set; } = new List<Reserva>();
+        
     }
 }

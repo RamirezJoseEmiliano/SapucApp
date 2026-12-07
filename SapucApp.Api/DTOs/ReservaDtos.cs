@@ -1,4 +1,6 @@
-﻿namespace SapucApp.Api.DTOs
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace SapucApp.Api.DTOs
 {
 
     // datos que se ingresan cuando se elige una act y se hace click en reservar
@@ -6,7 +8,9 @@
     {
         public int ServicioId { get; set; }
         public DateOnly Fecha { get; set; }
-        public int CantidadLugares { get; set; }
+
+        [Range(1, int.MaxValue, ErrorMessage = "La cantidad de lugares debe ser al menos 1.")]
+        public required int CantidadLugares { get; set; }
     }
 
     // datos que salen para que el front dibuje

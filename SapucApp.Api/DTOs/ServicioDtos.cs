@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Routing.Constraints;
 using SapucApp.Api.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace SapucApp.Api.DTOs
 {
@@ -7,7 +8,9 @@ namespace SapucApp.Api.DTOs
     public class DisponibilidadServicioDto
     {
         public DateOnly Fecha { get; set; }
-        public int CupoTotal { get; set; }
+
+        [Range(0, int.MaxValue, ErrorMessage = "El cupo total no puede ser negativo.")]
+        public required int CupoTotal { get; set; }
     }
 
     // formulario de ingreso

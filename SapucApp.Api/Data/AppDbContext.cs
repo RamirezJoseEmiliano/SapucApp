@@ -23,10 +23,14 @@ namespace SapucApp.Api.Data
                 .HasIndex(u => u.Email)
                 .IsUnique();
 
-            // Impide cargar dos cupos distintos para el mismo servicio en la misma fecha
-            modelBuilder.Entity<DisponibilidadServicio>()
-                .HasIndex(d => new { d.ServicioId, d.Fecha })
-                .IsUnique();
+            modelBuilder.Entity<DisponibilidadServicio>(entity =>
+            {
+                entity.HasIndex(d => new { d.ServicioId, d.Fecha })
+                    .IsUnique();
+
+                entity.ToTable(t =>
+                    t.HasCheckConstraint("CK_DisponibilidadesServicio_CupoTotal", "[CupoTotal] >= 0"));
+            });
 
             modelBuilder.Entity<Servicio>()
                 .Property(s => s.Precio)
@@ -38,11 +42,16 @@ namespace SapucApp.Api.Data
                 .HasForeignKey(s => s.PrestadorId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity<Reserva>()
-                .HasOne(r => r.Turista)
-                .WithMany(u => u.ReservasRealizadas)
-                .HasForeignKey(r => r.TuristaId)
-                .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<Reserva>(entity =>
+            {
+                entity.HasOne(r => r.Turista)
+                    .WithMany(u => u.ReservasRealizadas)
+                    .HasForeignKey(r => r.TuristaId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.ToTable(t =>
+                    t.HasCheckConstraint("CK_Reservas_CantidadLugares", "[CantidadLugares] >= 1"));
+            });
         }
     }
 }
