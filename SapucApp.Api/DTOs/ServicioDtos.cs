@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Routing.Constraints;
-using SapucApp.Api.Enums;
+using SapucApp.Entities.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace SapucApp.Api.DTOs

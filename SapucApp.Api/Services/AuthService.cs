@@ -6,8 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using SapucApp.Api.Data;
 using SapucApp.Api.DTOs;
-using SapucApp.Api.Enums;
-using SapucApp.Api.Models;
+using SapucApp.Entities.Enums;
+using SapucApp.Entities.Models;
 
 namespace SapucApp.Api.Services;
 

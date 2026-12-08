@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using SapucApp.Api.Models;
+using SapucApp.Entities.Models;
 
 namespace SapucApp.Api.Data
 {

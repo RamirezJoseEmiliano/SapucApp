@@ -25,7 +25,7 @@ namespace SapucApp.Api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("SapucApp.Api.Models.DisponibilidadServicio", b =>
+            modelBuilder.Entity("SapucApp.Entities.Models.DisponibilidadServicio", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -53,7 +53,7 @@ namespace SapucApp.Api.Migrations
                         });
                 });
 
-            modelBuilder.Entity("SapucApp.Api.Models.Reserva", b =>
+            modelBuilder.Entity("SapucApp.Entities.Models.Reserva", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -91,7 +91,7 @@ namespace SapucApp.Api.Migrations
                         });
                 });
 
-            modelBuilder.Entity("SapucApp.Api.Models.Servicio", b =>
+            modelBuilder.Entity("SapucApp.Entities.Models.Servicio", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -140,7 +140,7 @@ namespace SapucApp.Api.Migrations
                     b.ToTable("Servicio", (string)null);
                 });
 
-            modelBuilder.Entity("SapucApp.Api.Models.ServicioFoto", b =>
+            modelBuilder.Entity("SapucApp.Entities.Models.ServicioFoto", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -165,7 +165,7 @@ namespace SapucApp.Api.Migrations
                     b.ToTable("ServicioFoto", (string)null);
                 });
 
-            modelBuilder.Entity("SapucApp.Api.Models.Usuario", b =>
+            modelBuilder.Entity("SapucApp.Entities.Models.Usuario", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -205,9 +205,9 @@ namespace SapucApp.Api.Migrations
                     b.ToTable("Usuario", (string)null);
                 });
 
-            modelBuilder.Entity("SapucApp.Api.Models.DisponibilidadServicio", b =>
+            modelBuilder.Entity("SapucApp.Entities.Models.DisponibilidadServicio", b =>
                 {
-                    b.HasOne("SapucApp.Api.Models.Servicio", "Servicio")
+                    b.HasOne("SapucApp.Entities.Models.Servicio", "Servicio")
                         .WithMany("Disponibilidades")
                         .HasForeignKey("ServicioId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -216,15 +216,15 @@ namespace SapucApp.Api.Migrations
                     b.Navigation("Servicio");
                 });
 
-            modelBuilder.Entity("SapucApp.Api.Models.Reserva", b =>
+            modelBuilder.Entity("SapucApp.Entities.Models.Reserva", b =>
                 {
-                    b.HasOne("SapucApp.Api.Models.Servicio", "Servicio")
+                    b.HasOne("SapucApp.Entities.Models.Servicio", "Servicio")
                         .WithMany("Reservas")
                         .HasForeignKey("ServicioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("SapucApp.Api.Models.Usuario", "Turista")
+                    b.HasOne("SapucApp.Entities.Models.Usuario", "Turista")
                         .WithMany("ReservasRealizadas")
                         .HasForeignKey("TuristaId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -235,9 +235,9 @@ namespace SapucApp.Api.Migrations
                     b.Navigation("Turista");
                 });
 
-            modelBuilder.Entity("SapucApp.Api.Models.Servicio", b =>
+            modelBuilder.Entity("SapucApp.Entities.Models.Servicio", b =>
                 {
-                    b.HasOne("SapucApp.Api.Models.Usuario", "Prestador")
+                    b.HasOne("SapucApp.Entities.Models.Usuario", "Prestador")
                         .WithMany("ServiciosPublicados")
                         .HasForeignKey("PrestadorId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -246,9 +246,9 @@ namespace SapucApp.Api.Migrations
                     b.Navigation("Prestador");
                 });
 
-            modelBuilder.Entity("SapucApp.Api.Models.ServicioFoto", b =>
+            modelBuilder.Entity("SapucApp.Entities.Models.ServicioFoto", b =>
                 {
-                    b.HasOne("SapucApp.Api.Models.Servicio", "Servicio")
+                    b.HasOne("SapucApp.Entities.Models.Servicio", "Servicio")
                         .WithMany("Fotos")
                         .HasForeignKey("ServicioId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -257,7 +257,7 @@ namespace SapucApp.Api.Migrations
                     b.Navigation("Servicio");
                 });
 
-            modelBuilder.Entity("SapucApp.Api.Models.Servicio", b =>
+            modelBuilder.Entity("SapucApp.Entities.Models.Servicio", b =>
                 {
                     b.Navigation("Disponibilidades");
 
@@ -266,7 +266,7 @@ namespace SapucApp.Api.Migrations
                     b.Navigation("Reservas");
                 });
 
-            modelBuilder.Entity("SapucApp.Api.Models.Usuario", b =>
+            modelBuilder.Entity("SapucApp.Entities.Models.Usuario", b =>
                 {
                     b.Navigation("ReservasRealizadas");
 

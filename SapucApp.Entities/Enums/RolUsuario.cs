@@ -1,4 +1,4 @@
-﻿namespace SapucApp.Api.Enums
+﻿namespace SapucApp.Entities.Enums
 {
     public enum RolUsuario // avisa que es una lista cerrada de constantes
     {

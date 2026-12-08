@@ -1,6 +1,6 @@
-﻿using SapucApp.Api.Enums;
+﻿using SapucApp.Entities.Enums;
 
-namespace SapucApp.Api.Models
+namespace SapucApp.Entities.Models
 {
     public class Usuario
     {

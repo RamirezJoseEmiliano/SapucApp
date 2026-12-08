@@ -1,8 +1,8 @@
 ﻿using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using SapucApp.Api.Enums;
-using SapucApp.Api.Models;
+using SapucApp.Entities.Enums;
+using SapucApp.Entities.Models;
 using SapucApp.Api.Services;
 
 namespace SapucApp.Api.Data;

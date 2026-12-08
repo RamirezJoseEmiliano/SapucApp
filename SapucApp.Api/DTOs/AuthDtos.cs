@@ -1,5 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using SapucApp.Api.Enums;
+using SapucApp.Entities.Enums;
 using System.Timers;
 
 namespace SapucApp.Api.DTOs

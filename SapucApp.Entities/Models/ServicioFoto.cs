@@ -1,6 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore.Metadata;
-
-namespace SapucApp.Api.Models
+﻿
+namespace SapucApp.Entities.Models
 {
     public class ServicioFoto
     {
