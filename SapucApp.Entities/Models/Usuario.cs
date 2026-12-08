@@ -9,7 +9,6 @@ namespace SapucApp.Entities.Models
     {
         public string Nombre { get; set; } = string.Empty;
         public string? TelefonoWhatsapp { get; set; }
-        public RolUsuario Rol { get; set; } // TEMPORAL: se reemplaza por roles de Identity en el paso 7
         public EstadoCuenta EstadoCuenta { get; set; } = EstadoCuenta.Activa;
         public DateTime FechaCreacion { get; set; } = DateTime.UtcNow;
 

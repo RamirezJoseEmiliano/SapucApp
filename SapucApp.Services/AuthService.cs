@@ -2,28 +2,25 @@
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
-using SapucApp.Data;
-using SapucApp.Services.DTOs;
 using SapucApp.Entities.Enums;
 using SapucApp.Entities.Models;
+using SapucApp.Services.DTOs;
+
 namespace SapucApp.Services;
 
 public class AuthService
 {
-    private readonly AppDbContext _db;
+    // UserManager es la clase de Identity para crear, buscar y validar usuarios.
+    private readonly UserManager<Usuario> _userManager;
     private readonly IConfiguration _config;
-    private readonly ILogger<AuthService> _logger;
 
-    public AuthService(AppDbContext db, IConfiguration config, ILogger<AuthService> logger)
+    public AuthService(UserManager<Usuario> userManager, IConfiguration config)
     {
-        _db = db;
+        _userManager = userManager;
         _config = config;
-        _logger = logger;
     }
 
     public static string NormalizarEmail(string email) =>
@@ -33,144 +30,97 @@ public class AuthService
     {
         if (string.IsNullOrWhiteSpace(dto.Nombre))
         {
-            return (null, new ErrorResponseDto
-            {
-                StatusCode = StatusCodes.Status400BadRequest,
-                Mensaje = "El nombre no puede estar vacío."
-            });
+            return (null, Error(StatusCodes.Status400BadRequest, "El nombre no puede estar vacío."));
         }
 
+        // En el registro público solo se puede elegir Turista o Prestador (nunca Administrador).
         bool rolPublico = dto.Rol is RolUsuario.Turista or RolUsuario.Prestador;
         if (!rolPublico)
         {
-            return (null, new ErrorResponseDto
-            {
-                StatusCode = StatusCodes.Status400BadRequest,
-                Mensaje = "El rol seleccionado no está permitido para el registro público."
-            });
-        }
-
-        if (Encoding.UTF8.GetByteCount(dto.Password) > 72)
-        {
-            return (null, new ErrorResponseDto
-            {
-                StatusCode = StatusCodes.Status400BadRequest,
-                Mensaje = "La contraseña no puede superar los 72 bytes."
-            });
+            return (null, Error(StatusCodes.Status400BadRequest,
+                "El rol seleccionado no está permitido para el registro público."));
         }
 
         var email = NormalizarEmail(dto.Email);
 
-        if (await _db.Usuarios.AnyAsync(u => u.Email == email))
+        if (await _userManager.FindByEmailAsync(email) is not null)
         {
-            return (null, new ErrorResponseDto
-            {
-                StatusCode = StatusCodes.Status409Conflict,
-                Mensaje = "El email ya está registrado."
-            });
+            return (null, Error(StatusCodes.Status409Conflict, "El email ya está registrado."));
         }
 
         var usuario = new Usuario
         {
-            Nombre = dto.Nombre.Trim(),
+            UserName = email, // Identity necesita un UserName: usamos el email.
             Email = email,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
-            Rol = dto.Rol,
+            Nombre = dto.Nombre.Trim(),
             TelefonoWhatsapp = string.IsNullOrWhiteSpace(dto.TelefonoWhatsapp)
                 ? null
                 : dto.TelefonoWhatsapp.Trim()
         };
 
-        _db.Usuarios.Add(usuario);
+        // CreateAsync valida, hashea la contraseña y guarda el usuario. Ya no usamos BCrypt.
+        var resultado = await _userManager.CreateAsync(usuario, dto.Password);
+        if (!resultado.Succeeded)
+        {
+            bool duplicado = resultado.Errors.Any(e =>
+                e.Code is "DuplicateEmail" or "DuplicateUserName");
 
-        try
-        {
-            await _db.SaveChangesAsync();
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is SqlException sqlEx && sqlEx.Number is 2601 or 2627)
-        {
             return (null, new ErrorResponseDto
             {
-                StatusCode = StatusCodes.Status409Conflict,
-                Mensaje = "El email ya está registrado."
+                StatusCode = duplicado ? StatusCodes.Status409Conflict : StatusCodes.Status400BadRequest,
+                Mensaje = duplicado ? "El email ya está registrado." : "No se pudo registrar el usuario.",
+                Errores = resultado.Errors.Select(e => e.Description).ToList()
             });
         }
 
-        return (ArmarRespuesta(usuario), null);
+        // El rol ahora es un rol de Identity (tablas AspNetRoles / AspNetUserRoles).
+        var resultadoRol = await _userManager.AddToRoleAsync(usuario, dto.Rol.ToString());
+        if (!resultadoRol.Succeeded)
+        {
+            await _userManager.DeleteAsync(usuario); // no dejamos un usuario sin rol
+            return (null, Error(StatusCodes.Status500InternalServerError,
+                "No se pudo asignar el rol al usuario."));
+        }
+
+        return (await ArmarRespuestaAsync(usuario), null);
     }
 
     public async Task<(AuthResponseDto? Data, ErrorResponseDto? Error)> LoginAsync(LoginRequestDto dto)
     {
         var email = NormalizarEmail(dto.Email);
+        var usuario = await _userManager.FindByEmailAsync(email);
 
-        var usuario = await _db.Usuarios
-            .AsNoTracking()
-            .SingleOrDefaultAsync(u => u.Email == email);
-
-        if (usuario is null || Encoding.UTF8.GetByteCount(dto.Password) > 72)
+        // CheckPasswordAsync compara la contraseña con el hash que guardó Identity.
+        if (usuario is null || !await _userManager.CheckPasswordAsync(usuario, dto.Password))
         {
-            return (null, new ErrorResponseDto
-            {
-                StatusCode = StatusCodes.Status401Unauthorized,
-                Mensaje = "Email o contraseña incorrectos."
-            });
-        }
-
-        bool claveValida;
-        try
-        {
-            claveValida = BCrypt.Net.BCrypt.Verify(dto.Password, usuario.PasswordHash);
-        }
-        catch (Exception ex) when (ex is BCrypt.Net.SaltParseException or ArgumentException)
-        {
-            _logger.LogError(
-                ex,
-                "Hash de contraseña inválido almacenado para UsuarioId={UsuarioId} ({Email}).",
-                usuario.Id,
-                usuario.Email);
-
-            return (null, new ErrorResponseDto
-            {
-                StatusCode = StatusCodes.Status500InternalServerError,
-                Mensaje = "No se pudo verificar la cuenta por un error de configuración interna."
-            });
-        }
-
-        if (!claveValida)
-        {
-            return (null, new ErrorResponseDto
-            {
-                StatusCode = StatusCodes.Status401Unauthorized,
-                Mensaje = "Email o contraseña incorrectos."
-            });
+            return (null, Error(StatusCodes.Status401Unauthorized, "Email o contraseña incorrectos."));
         }
 
         if (usuario.EstadoCuenta == EstadoCuenta.Suspendida)
         {
-            return (null, new ErrorResponseDto
-            {
-                StatusCode = StatusCodes.Status403Forbidden,
-                Mensaje = "La cuenta se encuentra suspendida."
-            });
+            return (null, Error(StatusCodes.Status403Forbidden, "La cuenta se encuentra suspendida."));
         }
 
-        return (ArmarRespuesta(usuario), null);
+        return (await ArmarRespuestaAsync(usuario), null);
     }
 
-    private AuthResponseDto ArmarRespuesta(Usuario usuario)
+    private async Task<AuthResponseDto> ArmarRespuestaAsync(Usuario usuario)
     {
+        var roles = await _userManager.GetRolesAsync(usuario);
+
         return new AuthResponseDto
         {
             Id = usuario.Id,
             Nombre = usuario.Nombre,
-            Email = usuario.Email,
-            Rol = usuario.Rol.ToString(),
+            Email = usuario.Email ?? string.Empty,
+            Rol = roles.FirstOrDefault() ?? string.Empty,
             EstadoCuenta = usuario.EstadoCuenta.ToString(),
-            Token = GenerarToken(usuario)
+            Token = GenerarToken(usuario, roles)
         };
     }
 
-    private string GenerarToken(Usuario usuario)
+    // Tu generación de JWT, igual que antes: solo cambia que los roles vienen de Identity.
+    private string GenerarToken(Usuario usuario, IEnumerable<string> roles)
     {
         var jwtSection = _config.GetSection("Jwt");
         var key = jwtSection["Key"]
@@ -185,12 +135,14 @@ public class AuthService
         var audience = jwtSection["Audience"] ?? "SapucApp.Frontend";
         var expirationMinutes = int.TryParse(jwtSection["ExpirationMinutes"], out var mins) ? mins : 120;
 
-        var claims = new[]
+        var claims = new List<Claim>
         {
             new Claim(JwtRegisteredClaimNames.Sub, usuario.Id.ToString()),
-            new Claim("role", usuario.Rol.ToString()),
-            new Claim(JwtRegisteredClaimNames.Email, usuario.Email)
+            new Claim(JwtRegisteredClaimNames.Email, usuario.Email ?? string.Empty)
         };
+
+        // Un claim "role" por cada rol: [Authorize(Roles = "Prestador")] lee este claim.
+        claims.AddRange(roles.Select(rol => new Claim("role", rol)));
 
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
@@ -205,4 +157,7 @@ public class AuthService
 
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
+
+    private static ErrorResponseDto Error(int statusCode, string mensaje) =>
+        new() { StatusCode = statusCode, Mensaje = mensaje };
 }

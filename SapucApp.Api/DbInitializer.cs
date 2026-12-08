@@ -1,27 +1,38 @@
-﻿using System.Text;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.AspNetCore.Identity;
 using SapucApp.Entities.Enums;
 using SapucApp.Entities.Models;
 using SapucApp.Services;
-
-using SapucApp.Data;
 
 namespace SapucApp.Api;
 
 public static class DbInitializer
 {
-    private const string MarcadorHashSeedAdmin = "HASH_PRUEBA_ADMIN_123";
-
-    public static async Task SeedAdminAsync(WebApplication app)
+    public static async Task SeedAsync(WebApplication app)
     {
         using var scope = app.Services.CreateScope();
         var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<int>>>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<Usuario>>();
         var logger = scope.ServiceProvider
             .GetRequiredService<ILoggerFactory>()
             .CreateLogger("DbInitializer");
 
+        // 1) Roles: uno por cada valor del enum RolUsuario (Turista, Prestador, Administrador).
+        foreach (var nombreRol in Enum.GetNames<RolUsuario>())
+        {
+            if (!await roleManager.RoleExistsAsync(nombreRol))
+            {
+                var resultadoRol = await roleManager.CreateAsync(new IdentityRole<int>(nombreRol));
+                if (!resultadoRol.Succeeded)
+                {
+                    throw new InvalidOperationException(
+                        $"No se pudo crear el rol '{nombreRol}': " +
+                        string.Join(", ", resultadoRol.Errors.Select(e => e.Description)));
+                }
+            }
+        }
+
+        // 2) Admin: sale de AdminSeed (user-secrets). Si no está configurado, no se crea.
         var adminSection = config.GetSection("AdminSeed");
         var rawEmail = adminSection["Email"];
         var password = adminSection["Password"];
@@ -32,60 +43,38 @@ public static class DbInitializer
             return;
         }
 
-        if (Encoding.UTF8.GetByteCount(password) > 72)
-        {
-            throw new InvalidOperationException(
-                "La contraseña configurada en AdminSeed:Password no puede superar los 72 bytes UTF-8.");
-        }
-
         var email = AuthService.NormalizarEmail(rawEmail);
-        var existente = await db.Usuarios.SingleOrDefaultAsync(u => u.Email == email);
+        var rolAdmin = nameof(RolUsuario.Administrador);
+        var admin = await userManager.FindByEmailAsync(email);
 
-        if (existente is not null)
+        if (admin is null)
         {
-            if (existente.Rol != RolUsuario.Administrador)
+            admin = new Usuario
+            {
+                UserName = email,
+                Email = email,
+                Nombre = nombre.Trim(),
+                EstadoCuenta = EstadoCuenta.Activa
+            };
+
+            // CreateAsync hashea la contraseña: ya no hace falta BCrypt.
+            var resultado = await userManager.CreateAsync(admin, password);
+            if (!resultado.Succeeded)
             {
                 throw new InvalidOperationException(
-                    $"El email '{email}' configurado para el administrador ya pertenece a una cuenta con rol '{existente.Rol}'.");
+                    "No se pudo crear el administrador: " +
+                    string.Join(", ", resultado.Errors.Select(e => e.Description)));
             }
 
-            if (existente.PasswordHash == MarcadorHashSeedAdmin)
-            {
-                existente.PasswordHash = BCrypt.Net.BCrypt.HashPassword(password);
-                await db.SaveChangesAsync();
-                logger.LogInformation(
-                    "Se reemplazó el marcador de prueba en PasswordHash para el administrador '{Email}'.",
-                    email);
-                return;
-            }
-
-            bool formatoBcryptValido = !string.IsNullOrWhiteSpace(existente.PasswordHash)
-                && existente.PasswordHash.Length == 60
-                && (existente.PasswordHash.StartsWith("$2a$")
-                    || existente.PasswordHash.StartsWith("$2b$")
-                    || existente.PasswordHash.StartsWith("$2y$"));
-
-            if (!formatoBcryptValido)
-            {
-                logger.LogWarning(
-                    "La cuenta administradora '{Email}' (Id={UsuarioId}) tiene un PasswordHash con formato inesperado y no fue modificada automáticamente. Revisar manualmente.",
-                    email,
-                    existente.Id);
-            }
-
+            await userManager.AddToRoleAsync(admin, rolAdmin);
+            logger.LogInformation("Administrador '{Email}' creado.", email);
             return;
         }
 
-        var admin = new Usuario
+        if (!await userManager.IsInRoleAsync(admin, rolAdmin))
         {
-            Nombre = nombre.Trim(),
-            Email = email,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
-            Rol = RolUsuario.Administrador,
-            EstadoCuenta = EstadoCuenta.Activa
-        };
-
-        db.Usuarios.Add(admin);
-        await db.SaveChangesAsync();
+            throw new InvalidOperationException(
+                $"El email '{email}' configurado para el administrador ya pertenece a una cuenta que no es Administrador.");
+        }
     }
 }

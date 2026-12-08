@@ -1,11 +1,13 @@
 ﻿using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using SapucApp.Data;
-using SapucApp.Services.DTOs;
+using SapucApp.Entities.Models;
 using SapucApp.Services;
+using SapucApp.Services.DTOs;
 
 namespace SapucApp.Api
 {
@@ -43,8 +45,26 @@ namespace SapucApp.Api
             builder.Services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+            // ===== Identity =====
+            // AddIdentityCore: usuarios + hash de contraseñas, sin cookies (usamos JWT).
+            builder.Services
+                .AddIdentityCore<Usuario>(options =>
+                {
+                    options.User.RequireUniqueEmail = true;
+
+                    // Mismas reglas que ya validaba el DTO: mínimo 6 caracteres.
+                    options.Password.RequiredLength = 6;
+                    options.Password.RequireDigit = false;
+                    options.Password.RequireLowercase = false;
+                    options.Password.RequireUppercase = false;
+                    options.Password.RequireNonAlphanumeric = false;
+                })
+                .AddRoles<IdentityRole<int>>()              // habilita roles (Turista, Prestador, Administrador)
+                .AddEntityFrameworkStores<AppDbContext>();  // guarda usuarios y roles con nuestro DbContext
+
             builder.Services.AddScoped<AuthService>();
 
+            // ===== JWT =====
             var jwtKey = builder.Configuration["Jwt:Key"]
                 ?? throw new InvalidOperationException("Falta configurar Jwt:Key.");
             if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
@@ -79,7 +99,7 @@ namespace SapucApp.Api
 
             var app = builder.Build();
 
-            await DbInitializer.SeedAdminAsync(app);
+            await DbInitializer.SeedAsync(app);
 
             if (app.Environment.IsDevelopment())
             {
