@@ -101,3 +101,20 @@ Accept: application/json
 GET {{SapucApp.Api_HostAddress}}/api/reservas/mis-reservas
 Accept:
 application/json
+
+### 10. Login para obtener token
+# @name login
+POST {{SapucApp.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "turista@example.test",
+  "password": "Demo-local-2026!"
+}
+
+### 11. Mi perfil con token (esperado: 200 OK) - mandá primero la 10
+GET {{SapucApp.Api_HostAddress}}/api/users/me
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 12. Mi perfil sin token (esperado: 401 Unauthorized)
+GET {{SapucApp.Api_HostAddress}}/api/users/me
