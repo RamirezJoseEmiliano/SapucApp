@@ -47,6 +47,12 @@ namespace SapucApp.Api
 
             var jwtKey = builder.Configuration["Jwt:Key"]
                 ?? throw new InvalidOperationException("Falta configurar Jwt:Key.");
+            if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
+            {
+                throw new InvalidOperationException(
+                    "Jwt:Key debe tener al menos 32 bytes UTF-8 para firmar tokens con HS256.");
+            }
+
             var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "SapucApp.Api";
             var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "SapucApp.Frontend";
 

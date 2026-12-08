@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Text;
+using Microsoft.EntityFrameworkCore;
 using SapucApp.Api.Enums;
 using SapucApp.Api.Models;
 using SapucApp.Api.Services;
@@ -21,6 +22,12 @@ public static class DbInitializer
         if (string.IsNullOrWhiteSpace(rawEmail) || string.IsNullOrWhiteSpace(password))
         {
             return;
+        }
+
+        if (Encoding.UTF8.GetByteCount(password) > 72)
+        {
+            throw new InvalidOperationException(
+                "La contraseña configurada en AdminSeed:Password no puede superar los 72 bytes UTF-8.");
         }
 
         var email = AuthService.NormalizarEmail(rawEmail);
