@@ -5,13 +5,13 @@ Table Usuario {
   PasswordHash nvarchar(255) [not null]
   TelefonoWhatsapp nvarchar(30) [null]
   Rol int [not null, note: 'Enum RolUsuario: 1=Turista, 2=Prestador, 3=Administrador']
-  EstaSuspendido bit [not null, default: 0]
+  EstadoCuenta int [not null, default: 1, note: 'Enum EstadoCuenta: 1=Activa, 2=Pausada, 3=Suspendida']
   FechaCreacion datetime2 [not null]
 }
 
 Table Servicio {
   Id int [pk, increment]
-  PrestadorId int [not null, ref: > Usuario.Id]
+  PrestadorId int [not null]
   Titulo nvarchar(150) [not null]
   Descripcion nvarchar(max) [not null]
   Categoria int [not null, note: 'Enum CategoriaServicio: 1=Alojamiento, 2=Pena, 3=Traslado, 4=Guia']
@@ -25,16 +25,16 @@ Table Servicio {
 
 Table ServicioFoto {
   Id int [pk, increment]
-  ServicioId int [not null, ref: > Servicio.Id]
+  ServicioId int [not null]
   Url nvarchar(500) [not null]
-  Orden int [not null, default: 0, note: 'Orden de aparicion; 0 = portada']
+  Orden int [not null, default: 1, note: 'Orden de aparicion; 1 = portada']
 }
 
 Table DisponibilidadServicio {
   Id int [pk, increment]
-  ServicioId int [not null, ref: > Servicio.Id]
+  ServicioId int [not null]
   Fecha date [not null]
-  CupoTotal int [not null]
+  CupoTotal int [not null, note: 'CHECK: [CupoTotal] >= 0']
 
   Indexes {
     (ServicioId, Fecha) [unique]
@@ -43,10 +43,16 @@ Table DisponibilidadServicio {
 
 Table Reserva {
   Id int [pk, increment]
-  ServicioId int [not null, ref: > Servicio.Id]
-  TuristaId int [not null, ref: > Usuario.Id]
+  ServicioId int [not null]
+  TuristaId int [not null]
   Fecha date [not null]
-  CantidadLugares int [not null]
+  CantidadLugares int [not null, note: 'CHECK: [CantidadLugares] >= 1']
   Estado int [not null, default: 1, note: 'Enum EstadoReserva: 1=Pendiente, 2=Confirmada, 3=Rechazada']
   FechaSolicitud datetime2 [not null]
 }
+
+Ref: Servicio.PrestadorId > Usuario.Id [delete: restrict]
+Ref: ServicioFoto.ServicioId > Servicio.Id [delete: cascade]
+Ref: DisponibilidadServicio.ServicioId > Servicio.Id [delete: cascade]
+Ref: Reserva.ServicioId > Servicio.Id [delete: restrict]
+Ref: Reserva.TuristaId > Usuario.Id [delete: restrict]
