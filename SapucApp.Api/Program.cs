@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using SapucApp.Data;
-using SapucApp.Api.DTOs;
-using SapucApp.Api.Services;
+using SapucApp.Services.DTOs;
+using SapucApp.Services;
 
 namespace SapucApp.Api
 {

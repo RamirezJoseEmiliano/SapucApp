@@ -2,7 +2,7 @@
 using SapucApp.Entities.Enums;
 using System.ComponentModel.DataAnnotations;
 
-namespace SapucApp.Api.DTOs
+namespace SapucApp.Services.DTOs
 {
 
     public class DisponibilidadServicioDto

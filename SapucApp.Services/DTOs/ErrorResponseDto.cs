@@ -1,4 +1,4 @@
-﻿namespace SapucApp.Api.DTOs
+﻿namespace SapucApp.Services.DTOs
 {
     public class ErrorResponseDto
     {

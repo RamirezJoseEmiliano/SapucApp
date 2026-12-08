@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SapucApp.Entities.Enums;
 using SapucApp.Entities.Models;
-using SapucApp.Api.Services;
+using SapucApp.Services;
 
 using SapucApp.Data;
 

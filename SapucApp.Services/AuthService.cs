@@ -1,15 +1,17 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using SapucApp.Data;
-using SapucApp.Api.DTOs;
+using SapucApp.Services.DTOs;
 using SapucApp.Entities.Enums;
 using SapucApp.Entities.Models;
-
-namespace SapucApp.Api.Services;
+namespace SapucApp.Services;
 
 public class AuthService
 {
