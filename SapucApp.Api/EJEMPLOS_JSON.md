@@ -1,4 +1,4 @@
-﻿# Ejemplos de Contratos JSON - SapucApp API
+# Ejemplos de Contratos JSON - SapucApp API
 
 > Nota para el frontend: los endpoints de listado (`GET /api/servicios` y `GET /api/reservas/mis-reservas`) devuelven un **array JSON** (`[...]`) sin objeto contenedor de paginación.
 
@@ -23,8 +23,8 @@
   "categoria": "Alojamiento",
   "precio": 45000.00,
   "fotos": [
-    "[https://placehold.co/800x500/2e7d32/ffffff/png?text=Cabana+Frente](https://placehold.co/800x500/2e7d32/ffffff/png?text=Cabana+Frente)",
-    "[https://placehold.co/800x500/1565c0/ffffff/png?text=Cabana+Interior](https://placehold.co/800x500/1565c0/ffffff/png?text=Cabana+Interior)"
+    "https://placehold.co/800x500/2e7d32/ffffff/png?text=Cabana+Frente",
+    "https://placehold.co/800x500/1565c0/ffffff/png?text=Cabana+Interior"
   ],
   "zona": "Colonia Carlos Pellegrini",
   "latitud": -28.5361,
