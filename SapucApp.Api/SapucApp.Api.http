@@ -99,4 +99,5 @@ Accept: application/json
 
 ### [PENDIENTE DE CONTROLADOR - hoy devuelve 404] Listar reservas del turista
 GET {{SapucApp.Api_HostAddress}}/api/reservas/mis-reservas
-Accept: application/json
+Accept:
+application/json
