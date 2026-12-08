@@ -38,6 +38,13 @@ namespace SapucApp.Api.Data
             modelBuilder.Entity<Servicio>(entity =>
             {
                 entity.ToTable("Servicio");
+
+                entity.Property(s => s.Titulo)
+                    .HasMaxLength(150);
+
+                entity.Property(s => s.Zona)
+                    .HasMaxLength(100);
+
                 entity.Property(s => s.Precio)
                     .HasPrecision(18, 2);
 
@@ -47,13 +54,23 @@ namespace SapucApp.Api.Data
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
-            modelBuilder.Entity<ServicioFoto>()
-                .ToTable("ServicioFoto");
+            modelBuilder.Entity<ServicioFoto>(entity =>
+            {
+                entity.ToTable("ServicioFoto");
+
+                entity.Property(f => f.Url)
+                    .HasMaxLength(500);
+            });
 
             modelBuilder.Entity<Reserva>(entity =>
             {
                 entity.ToTable("Reserva", t =>
                     t.HasCheckConstraint("CK_Reserva_CantidadLugares", "[CantidadLugares] >= 1"));
+
+                entity.HasOne(r => r.Servicio)
+                    .WithMany(s => s.Reservas)
+                    .HasForeignKey(r => r.ServicioId)
+                    .OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(r => r.Turista)
                     .WithMany(u => u.ReservasRealizadas)
