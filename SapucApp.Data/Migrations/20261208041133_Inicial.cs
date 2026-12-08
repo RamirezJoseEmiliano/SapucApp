@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace SapucApp.Api.Migrations
+namespace SapucApp.Data.Migrations
 {
     /// <inheritdoc />
     public partial class Inicial : Migration

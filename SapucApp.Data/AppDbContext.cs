@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SapucApp.Entities.Models;
 
-namespace SapucApp.Api.Data
+namespace SapucApp.Data
 {
     public class AppDbContext : DbContext
     {

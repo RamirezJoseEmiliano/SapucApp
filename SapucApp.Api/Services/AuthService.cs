@@ -4,7 +4,7 @@ using System.Text;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using SapucApp.Api.Data;
+using SapucApp.Data;
 using SapucApp.Api.DTOs;
 using SapucApp.Entities.Enums;
 using SapucApp.Entities.Models;

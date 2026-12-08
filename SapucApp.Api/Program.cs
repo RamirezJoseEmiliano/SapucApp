@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using SapucApp.Api.Data;
+using SapucApp.Data;
 using SapucApp.Api.DTOs;
 using SapucApp.Api.Services;
 

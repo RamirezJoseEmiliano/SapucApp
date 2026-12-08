@@ -5,7 +5,9 @@ using SapucApp.Entities.Enums;
 using SapucApp.Entities.Models;
 using SapucApp.Api.Services;
 
-namespace SapucApp.Api.Data;
+using SapucApp.Data;
+
+namespace SapucApp.Api;
 
 public static class DbInitializer
 {
