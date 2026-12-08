@@ -41,6 +41,17 @@ public static class DbInitializer
                     $"El email '{email}' configurado para el administrador ya pertenece a una cuenta con rol '{existente.Rol}'.");
             }
 
+            bool hashValido = !string.IsNullOrWhiteSpace(existente.PasswordHash)
+                && (existente.PasswordHash.StartsWith("$2a$")
+                    || existente.PasswordHash.StartsWith("$2b$")
+                    || existente.PasswordHash.StartsWith("$2y$"));
+
+            if (!hashValido)
+            {
+                existente.PasswordHash = BCrypt.Net.BCrypt.HashPassword(password);
+                await db.SaveChangesAsync();
+            }
+
             return;
         }
 

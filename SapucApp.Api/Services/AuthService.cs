@@ -15,11 +15,13 @@ public class AuthService
 {
     private readonly AppDbContext _db;
     private readonly IConfiguration _config;
+    private readonly ILogger<AuthService> _logger;
 
-    public AuthService(AppDbContext db, IConfiguration config)
+    public AuthService(AppDbContext db, IConfiguration config, ILogger<AuthService> logger)
     {
         _db = db;
         _config = config;
+        _logger = logger;
     }
 
     public static string NormalizarEmail(string email) =>
@@ -103,11 +105,36 @@ public class AuthService
             .AsNoTracking()
             .SingleOrDefaultAsync(u => u.Email == email);
 
-        bool claveValida = usuario is not null
-            && Encoding.UTF8.GetByteCount(dto.Password) <= 72
-            && BCrypt.Net.BCrypt.Verify(dto.Password, usuario.PasswordHash);
+        if (usuario is null || Encoding.UTF8.GetByteCount(dto.Password) > 72)
+        {
+            return (null, new ErrorResponseDto
+            {
+                StatusCode = StatusCodes.Status401Unauthorized,
+                Mensaje = "Email o contraseña incorrectos."
+            });
+        }
 
-        if (!claveValida || usuario is null)
+        bool claveValida;
+        try
+        {
+            claveValida = BCrypt.Net.BCrypt.Verify(dto.Password, usuario.PasswordHash);
+        }
+        catch (Exception ex) when (ex is BCrypt.Net.SaltParseException or ArgumentException)
+        {
+            _logger.LogError(
+                ex,
+                "Hash de contraseña inválido almacenado para UsuarioId={UsuarioId} ({Email}).",
+                usuario.Id,
+                usuario.Email);
+
+            return (null, new ErrorResponseDto
+            {
+                StatusCode = StatusCodes.Status500InternalServerError,
+                Mensaje = "No se pudo verificar la cuenta por un error de configuración interna."
+            });
+        }
+
+        if (!claveValida)
         {
             return (null, new ErrorResponseDto
             {

@@ -1,6 +1,20 @@
 ﻿# Ejemplos de Contratos JSON - SapucApp API
 
-## 1. Ejemplo de Servicio (`GET /api/servicios`)
+> Nota para el frontend: los endpoints de listado (`GET /api/servicios` y `GET /api/reservas/mis-reservas`) devuelven un **array JSON** (`[...]`) sin objeto contenedor de paginación.
+
+## 1. Autenticación (`POST /api/auth/register` -> `201` | `POST /api/auth/login` -> `200`)
+```json
+{
+  "id": 6,
+  "nombre": "Turista Demo",
+  "email": "turista@example.test",
+  "rol": "Turista",
+  "estadoCuenta": "Activa",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+## 2. Ejemplo de elemento en `GET /api/servicios` (`ServicioResponseDto[]`)
 ```json
 {
   "id": 1,
@@ -27,7 +41,7 @@
 }
 ```
 
-## 2. Ejemplo de Reserva Pendiente (`GET /api/reservas/mis-reservas`)
+## 3. Ejemplo de elemento en `GET /api/reservas/mis-reservas` (`ReservaResponseDto[]`)
 ```json
 {
   "id": 10,
@@ -42,11 +56,11 @@
 }
 ```
 
-## 3. Ejemplo de Respuesta de Error (`400 / 401 / 403 / 404`)
+## 4. Ejemplo de Respuesta de Error (`400 / 401 / 403 / 404 / 409 / 500`)
 ```json
 {
   "statusCode": 400,
   "mensaje": "No hay cupos suficientes disponibles para la fecha seleccionada.",
   "errores": null
 }
-```
+```que mas
