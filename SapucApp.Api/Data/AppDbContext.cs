@@ -19,38 +19,46 @@ namespace SapucApp.Api.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Usuario>()
-                .HasIndex(u => u.Email)
-                .IsUnique();
+            modelBuilder.Entity<Usuario>(entity =>
+            {
+                entity.ToTable("Usuario");
+                entity.HasIndex(u => u.Email)
+                    .IsUnique();
+            });
 
             modelBuilder.Entity<DisponibilidadServicio>(entity =>
             {
+                entity.ToTable("DisponibilidadServicio", t =>
+                    t.HasCheckConstraint("CK_DisponibilidadServicio_CupoTotal", "[CupoTotal] >= 0"));
+
                 entity.HasIndex(d => new { d.ServicioId, d.Fecha })
                     .IsUnique();
-
-                entity.ToTable(t =>
-                    t.HasCheckConstraint("CK_DisponibilidadesServicio_CupoTotal", "[CupoTotal] >= 0"));
             });
 
-            modelBuilder.Entity<Servicio>()
-                .Property(s => s.Precio)
-                .HasPrecision(18, 2);
+            modelBuilder.Entity<Servicio>(entity =>
+            {
+                entity.ToTable("Servicio");
+                entity.Property(s => s.Precio)
+                    .HasPrecision(18, 2);
 
-            modelBuilder.Entity<Servicio>()
-                .HasOne(s => s.Prestador)
-                .WithMany(u => u.ServiciosPublicados)
-                .HasForeignKey(s => s.PrestadorId)
-                .OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(s => s.Prestador)
+                    .WithMany(u => u.ServiciosPublicados)
+                    .HasForeignKey(s => s.PrestadorId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<ServicioFoto>()
+                .ToTable("ServicioFoto");
 
             modelBuilder.Entity<Reserva>(entity =>
             {
+                entity.ToTable("Reserva", t =>
+                    t.HasCheckConstraint("CK_Reserva_CantidadLugares", "[CantidadLugares] >= 1"));
+
                 entity.HasOne(r => r.Turista)
                     .WithMany(u => u.ReservasRealizadas)
                     .HasForeignKey(r => r.TuristaId)
                     .OnDelete(DeleteBehavior.Restrict);
-
-                entity.ToTable(t =>
-                    t.HasCheckConstraint("CK_Reservas_CantidadLugares", "[CantidadLugares] >= 1"));
             });
         }
     }
