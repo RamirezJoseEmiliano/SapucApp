@@ -27,6 +27,7 @@ using SapucApp.Api.Enums;
         // relaciones
         public ICollection<Reserva> Reservas { get; set; } = new List<Reserva>();
         public ICollection<DisponibilidadServicio> Disponibilidades { get; set; } = new List<DisponibilidadServicio>();
+        public ICollection<ServicioFoto> Fotos { get; set; } = new List<ServicioFoto>();
 
-    }
+}
 
