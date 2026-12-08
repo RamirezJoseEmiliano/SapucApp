@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using SapucApp.Api.Enums;
 using SapucApp.Api.Models;
 using SapucApp.Api.Services;
@@ -8,11 +9,16 @@ namespace SapucApp.Api.Data;
 
 public static class DbInitializer
 {
+    private const string MarcadorHashSeedAdmin = "HASH_PRUEBA_ADMIN_123";
+
     public static async Task SeedAdminAsync(WebApplication app)
     {
         using var scope = app.Services.CreateScope();
         var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var logger = scope.ServiceProvider
+            .GetRequiredService<ILoggerFactory>()
+            .CreateLogger("DbInitializer");
 
         var adminSection = config.GetSection("AdminSeed");
         var rawEmail = adminSection["Email"];
@@ -41,15 +47,28 @@ public static class DbInitializer
                     $"El email '{email}' configurado para el administrador ya pertenece a una cuenta con rol '{existente.Rol}'.");
             }
 
-            bool hashValido = !string.IsNullOrWhiteSpace(existente.PasswordHash)
+            if (existente.PasswordHash == MarcadorHashSeedAdmin)
+            {
+                existente.PasswordHash = BCrypt.Net.BCrypt.HashPassword(password);
+                await db.SaveChangesAsync();
+                logger.LogInformation(
+                    "Se reemplazó el marcador de prueba en PasswordHash para el administrador '{Email}'.",
+                    email);
+                return;
+            }
+
+            bool formatoBcryptValido = !string.IsNullOrWhiteSpace(existente.PasswordHash)
+                && existente.PasswordHash.Length == 60
                 && (existente.PasswordHash.StartsWith("$2a$")
                     || existente.PasswordHash.StartsWith("$2b$")
                     || existente.PasswordHash.StartsWith("$2y$"));
 
-            if (!hashValido)
+            if (!formatoBcryptValido)
             {
-                existente.PasswordHash = BCrypt.Net.BCrypt.HashPassword(password);
-                await db.SaveChangesAsync();
+                logger.LogWarning(
+                    "La cuenta administradora '{Email}' (Id={UsuarioId}) tiene un PasswordHash con formato inesperado y no fue modificada automáticamente. Revisar manualmente.",
+                    email,
+                    existente.Id);
             }
 
             return;

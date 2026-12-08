@@ -54,7 +54,16 @@ Content-Type: application/json
   "password": "Demo-local-2026!"
 }
 
-### 6. Login Administrador configurado en AdminSeed (esperado: 200 OK)
+### 6. Login Prestador (esperado: 200 OK)
+POST {{SapucApp.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "prestador@example.test",
+  "password": "Demo-local-2026!"
+}
+
+### 7. Login Administrador configurado en AdminSeed (esperado: 200 OK)
 POST {{SapucApp.Api_HostAddress}}/api/auth/login
 Content-Type: application/json
 
@@ -63,13 +72,25 @@ Content-Type: application/json
   "password": "Admin-SapucApp-2026!"
 }
 
-### 7. Login con clave errónea (esperado: 401 Unauthorized)
+### 8. Login con clave errónea (esperado: 401 Unauthorized)
 POST {{SapucApp.Api_HostAddress}}/api/auth/login
 Content-Type: application/json
 
 {
   "email": "turista@example.test",
   "password": "Clave-Incorrecta-999"
+}
+
+### 9. Login de cuenta suspendida con clave válida (esperado: 403 Forbidden)
+# Precondición en SQL Server:
+# UPDATE [Usuario] SET [EstadoCuenta] = 3 WHERE [Email] = 'turista@example.test';
+# (Luego de probar, restaurar con: UPDATE [Usuario] SET [EstadoCuenta] = 1 WHERE [Email] = 'turista@example.test';)
+POST {{SapucApp.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "turista@example.test",
+  "password": "Demo-local-2026!"
 }
 
 ### [PENDIENTE DE CONTROLADOR - hoy devuelve 404] Listar servicios aprobados

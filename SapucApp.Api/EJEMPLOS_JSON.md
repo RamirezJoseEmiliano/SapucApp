@@ -63,4 +63,4 @@
   "mensaje": "No hay cupos suficientes disponibles para la fecha seleccionada.",
   "errores": null
 }
-```que mas
+```
