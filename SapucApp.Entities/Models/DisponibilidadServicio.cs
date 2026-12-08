@@ -1,4 +1,4 @@
-﻿namespace SapucApp.Api.Models
+﻿namespace SapucApp.Entities.Models
 {
     public class DisponibilidadServicio
     {

@@ -1,4 +1,4 @@
-﻿namespace SapucApp.Api.Enums
+﻿namespace SapucApp.Entities.Enums
 {
     public enum EstadoServicio // lista cerrada de constantes
     {

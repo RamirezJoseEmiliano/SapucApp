@@ -1,9 +1,14 @@
-﻿using Microsoft.EntityFrameworkCore;
-using SapucApp.Api.Models;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using SapucApp.Entities.Models;
 
-namespace SapucApp.Api.Data
+namespace SapucApp.Data
 {
-    public class AppDbContext : DbContext
+    // Antes heredaba de DbContext. Ahora hereda de IdentityDbContext, que es un DbContext
+    // que además trae las tablas de Identity (roles, usuario-rol, claims, logins, tokens).
+    // <Usuario, IdentityRole<int>, int> = nuestro usuario, roles con Id int, claves int.
+    public class AppDbContext : IdentityDbContext<Usuario, IdentityRole<int>, int>
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
@@ -17,6 +22,7 @@ namespace SapucApp.Api.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            // Importante: primero Identity configura sus tablas, después nosotros las nuestras.
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.Entity<Usuario>(entity =>

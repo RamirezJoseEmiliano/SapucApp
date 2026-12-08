@@ -1,11 +1,14 @@
 ﻿using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using SapucApp.Api.Data;
-using SapucApp.Api.DTOs;
-using SapucApp.Api.Services;
+using Microsoft.OpenApi;
+using SapucApp.Data;
+using SapucApp.Entities.Models;
+using SapucApp.Services;
+using SapucApp.Services.DTOs;
 
 namespace SapucApp.Api
 {
@@ -38,13 +41,72 @@ namespace SapucApp.Api
                     };
                 });
 
-            builder.Services.AddOpenApi();
+            // ===== OpenAPI / Swagger =====
+            // AddOpenApi genera el documento /openapi/v1.json con todos los endpoints.
+            // El "transformer" le agrega el esquema Bearer, para que Swagger UI muestre el botón Authorize.
+            builder.Services.AddOpenApi(options =>
+            {
+                options.AddDocumentTransformer((document, context, cancellationToken) =>
+                {
+                    document.Components ??= new OpenApiComponents();
+                    document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+                    document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+                    {
+                        Type = SecuritySchemeType.Http,
+                        Scheme = "bearer",
+                        BearerFormat = "JWT",
+                        Description = "Pegá el token que devuelve /api/auth/login (sin la palabra Bearer)."
+                    };
+
+                    document.Security ??= [];
+                    document.Security.Add(new OpenApiSecurityRequirement
+                    {
+                        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+                    });
+
+                    return Task.CompletedTask;
+                });
+            });
 
             builder.Services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-            builder.Services.AddScoped<AuthService>();
+            // ===== Identity =====
+            // AddIdentityCore: usuarios + hash de contraseñas, sin cookies (usamos JWT).
+            builder.Services
+                .AddIdentityCore<Usuario>(options =>
+                {
+                    options.User.RequireUniqueEmail = true;
 
+                    // Mismas reglas que ya validaba el DTO: mínimo 6 caracteres.
+                    options.Password.RequiredLength = 6;
+                    options.Password.RequireDigit = false;
+                    options.Password.RequireLowercase = false;
+                    options.Password.RequireUppercase = false;
+                    options.Password.RequireNonAlphanumeric = false;
+                })
+                .AddRoles<IdentityRole<int>>()              // habilita roles (Turista, Prestador, Administrador)
+                .AddEntityFrameworkStores<AppDbContext>();  // guarda usuarios y roles con nuestro DbContext
+
+            builder.Services.AddScoped<AuthService>();
+            builder.Services.AddScoped<UsuarioService>();
+
+            // ===== CORS =====
+            // Permite que el front (Next.js) llame a la API desde otro origen y mande cookies.
+            // Con AllowCredentials no se puede usar AllowAnyOrigin: hay que listar los orígenes.
+            var origenesFront = builder.Configuration.GetSection("Cors:Origenes").Get<string[]>()
+                ?? ["http://localhost:3000"];
+
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("Frontend", policy => policy
+                    .WithOrigins(origenesFront)
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()
+                    .AllowCredentials());
+            });
+
+            // ===== JWT =====
             var jwtKey = builder.Configuration["Jwt:Key"]
                 ?? throw new InvalidOperationException("Falta configurar Jwt:Key.");
             if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
@@ -79,14 +141,21 @@ namespace SapucApp.Api
 
             var app = builder.Build();
 
-            await DbInitializer.SeedAdminAsync(app);
+            // Crea los roles y el admin si no existen.
+            await DbInitializer.SeedAsync(app);
 
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
+                // Swagger UI en /swagger, leyendo el documento que genera MapOpenApi.
+                app.UseSwaggerUI(options =>
+                {
+                    options.SwaggerEndpoint("/openapi/v1.json", "SapucApp API v1");
+                });
             }
 
             app.UseHttpsRedirection();
+            app.UseCors("Frontend");      // antes de autenticación
             app.UseAuthentication();
             app.UseAuthorization();
             app.MapControllers();

@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace SapucApp.Api.DTOs
+namespace SapucApp.Services.DTOs
 {
 
     // datos que se ingresan cuando se elige una act y se hace click en reservar

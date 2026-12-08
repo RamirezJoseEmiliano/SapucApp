@@ -1,5 +1,5 @@
-﻿namespace SapucApp.Api.Models;
-using SapucApp.Api.Enums;
+﻿namespace SapucApp.Entities.Models;
+using SapucApp.Entities.Enums;
 
 public class Reserva
     {

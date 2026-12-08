@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using SapucApp.Api.DTOs;
-using SapucApp.Api.Services;
+using SapucApp.Services.DTOs;
+using SapucApp.Services;
 
 namespace SapucApp.Api.Controllers;
 
