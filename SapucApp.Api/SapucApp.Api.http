@@ -1,9 +1,102 @@
 @SapucApp.Api_HostAddress = http://localhost:5145
 
-### Listar servicios aprobados (Catálogo Turista)
+### 1. Registrar Turista (esperado: 201 Created)
+POST {{SapucApp.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "nombre": "Turista Demo",
+  "email": "turista@example.test",
+  "password": "Demo-local-2026!",
+  "rol": 1
+}
+
+### 2. Registrar Prestador (esperado: 201 Created)
+POST {{SapucApp.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "nombre": "Prestador Demo",
+  "email": "prestador@example.test",
+  "password": "Demo-local-2026!",
+  "rol": 2,
+  "telefonoWhatsapp": "5493794112233"
+}
+
+### 3. Repetir email con mayúsculas (esperado: 409 Conflict)
+POST {{SapucApp.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "nombre": "Turista Duplicado",
+  "email": "TURISTA@EXAMPLE.TEST",
+  "password": "Demo-local-2026!",
+  "rol": 1
+}
+
+### 4. Intentar registro con rol Administrador (esperado: 400 Bad Request)
+POST {{SapucApp.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "nombre": "Admin Intruso",
+  "email": "intruso@example.test",
+  "password": "Demo-local-2026!",
+  "rol": 3
+}
+
+### 5. Login Turista (esperado: 200 OK)
+POST {{SapucApp.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "turista@example.test",
+  "password": "Demo-local-2026!"
+}
+
+### 6. Login Prestador (esperado: 200 OK)
+POST {{SapucApp.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "prestador@example.test",
+  "password": "Demo-local-2026!"
+}
+
+### 7. Login Administrador configurado en AdminSeed (esperado: 200 OK)
+POST {{SapucApp.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@sapucapp.com",
+  "password": "Admin-SapucApp-2026!"
+}
+
+### 8. Login con clave errónea (esperado: 401 Unauthorized)
+POST {{SapucApp.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "turista@example.test",
+  "password": "Clave-Incorrecta-999"
+}
+
+### 9. Login de cuenta suspendida con clave válida (esperado: 403 Forbidden)
+# Precondición en SQL Server:
+# UPDATE [Usuario] SET [EstadoCuenta] = 3 WHERE [Email] = 'turista@example.test';
+# (Luego de probar, restaurar con: UPDATE [Usuario] SET [EstadoCuenta] = 1 WHERE [Email] = 'turista@example.test';)
+POST {{SapucApp.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "turista@example.test",
+  "password": "Demo-local-2026!"
+}
+
+### [PENDIENTE DE CONTROLADOR - hoy devuelve 404] Listar servicios aprobados
 GET {{SapucApp.Api_HostAddress}}/api/servicios
 Accept: application/json
 
-### Listar reservas del turista
+### [PENDIENTE DE CONTROLADOR - hoy devuelve 404] Listar reservas del turista
 GET {{SapucApp.Api_HostAddress}}/api/reservas/mis-reservas
 Accept: application/json
