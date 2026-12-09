@@ -11,6 +11,14 @@ namespace SapucApp.Services.DTOs
         public required int CupoTotal { get; set; }
     }
 
+    // disponibilidad que se manda al front, con los lugares que quedan libres
+    public class DisponibilidadResponseDto
+    {
+        public DateOnly Fecha { get; set; }
+        public int CupoTotal { get; set; }
+        public int CuposDisponibles { get; set; }
+    }
+
     // formulario de ingreso (lo manda el Prestador)
     public class CrearServicioDto
     {
@@ -25,7 +33,12 @@ namespace SapucApp.Services.DTOs
         [EnumDataType(typeof(CategoriaServicio), ErrorMessage = "La categoría no es válida.")]
         public CategoriaServicio Categoria { get; set; }
 
-        [Range(typeof(decimal), "0.01", "99999999", ErrorMessage = "El precio debe ser mayor a 0.")]
+        // Los límites van en cultura invariante: en Windows en español "0.01" no se puede leer como decimal
+        // y la validación tiraba un error 500.
+        [Range(typeof(decimal), "0.01", "99999999",
+            ParseLimitsInInvariantCulture = true,
+            ConvertValueInInvariantCulture = true,
+            ErrorMessage = "El precio debe ser mayor a 0.")]
         public decimal Precio { get; set; }
 
         [MaxLength(10, ErrorMessage = "Se pueden cargar hasta 10 fotos.")]
@@ -56,7 +69,7 @@ namespace SapucApp.Services.DTOs
         public string Zona { get; set; } = string.Empty;
         public double Latitud { get; set; }
         public double Longitud { get; set; }
-        public List<DisponibilidadServicioDto> Disponibilidades { get; set; } = new();
+        public List<DisponibilidadResponseDto> Disponibilidades { get; set; } = new();
         public DateOnly? FechaCupos { get; set; }
         public int? CuposDisponibles { get; set; }
         public string EstadoModeracion { get; set; } = string.Empty;
