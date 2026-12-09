@@ -103,6 +103,8 @@ namespace SapucApp.Api
 
             builder.Services.AddScoped<AuthService>();
             builder.Services.AddScoped<UsuarioService>();
+            builder.Services.AddScoped<ServicioService>();
+            builder.Services.AddScoped<ReservaService>();
 
             // ===== CORS =====
             // Permite que el front (Next.js) llame a la API desde otro origen y mande cookies.
