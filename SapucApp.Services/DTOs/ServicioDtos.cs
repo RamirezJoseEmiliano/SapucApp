@@ -33,7 +33,12 @@ namespace SapucApp.Services.DTOs
         [EnumDataType(typeof(CategoriaServicio), ErrorMessage = "La categoría no es válida.")]
         public CategoriaServicio Categoria { get; set; }
 
-        [Range(typeof(decimal), "0.01", "99999999", ErrorMessage = "El precio debe ser mayor a 0.")]
+        // Los límites van en cultura invariante: en Windows en español "0.01" no se puede leer como decimal
+        // y la validación tiraba un error 500.
+        [Range(typeof(decimal), "0.01", "99999999",
+            ParseLimitsInInvariantCulture = true,
+            ConvertValueInInvariantCulture = true,
+            ErrorMessage = "El precio debe ser mayor a 0.")]
         public decimal Precio { get; set; }
 
         [MaxLength(10, ErrorMessage = "Se pueden cargar hasta 10 fotos.")]
