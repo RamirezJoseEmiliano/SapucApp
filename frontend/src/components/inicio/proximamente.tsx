@@ -12,6 +12,7 @@ import {
 import type { ReactNode } from "react";
 
 import { obtenerUsuarioActual } from "@/lib/usuario-actual";
+import { cn } from "@/lib/utils";
 import type { RolUsuario } from "@/types/auth";
 
 interface Item {
@@ -22,6 +23,7 @@ interface Item {
 const ICONO = "size-6";
 
 // Lo que cada tipo de cuenta va a poder hacer cuando estén listos el catálogo y las reservas.
+// Nombres cortos: en celular entran en una o dos líneas, así todas las filas tienen el mismo alto.
 const PROXIMAMENTE: Record<RolUsuario, Item[]> = {
   Turista: [
     { icono: <Music aria-hidden className={ICONO} />, texto: "Peñas de chamamé" },
@@ -30,13 +32,13 @@ const PROXIMAMENTE: Record<RolUsuario, Item[]> = {
     { icono: <Map aria-hidden className={ICONO} />, texto: "Guías" },
   ],
   Prestador: [
-    { icono: <Store aria-hidden className={ICONO} />, texto: "Publicar tu peña, alojamiento, traslado o recorrido." },
-    { icono: <CalendarCheck aria-hidden className={ICONO} />, texto: "Recibir pedidos de reserva y confirmarlos." },
-    { icono: <MessageCircle aria-hidden className={ICONO} />, texto: "Hablar por WhatsApp con quien reservó." },
+    { icono: <Store aria-hidden className={ICONO} />, texto: "Publicar tus servicios" },
+    { icono: <CalendarCheck aria-hidden className={ICONO} />, texto: "Confirmar reservas" },
+    { icono: <MessageCircle aria-hidden className={ICONO} />, texto: "Hablar por WhatsApp" },
   ],
   Administrador: [
-    { icono: <ClipboardCheck aria-hidden className={ICONO} />, texto: "Aprobar o rechazar publicaciones." },
-    { icono: <UserCog aria-hidden className={ICONO} />, texto: "Activar o suspender cuentas y servicios." },
+    { icono: <ClipboardCheck aria-hidden className={ICONO} />, texto: "Aprobar publicaciones" },
+    { icono: <UserCog aria-hidden className={ICONO} />, texto: "Activar o suspender cuentas" },
   ],
 };
 
@@ -54,17 +56,17 @@ export async function Proximamente() {
         Lo que se viene en SapucApp
         <span className="rounded-full bg-durazno px-3 py-0.5 text-lg font-bold text-vino">Muy pronto</span>
       </h2>
-      <ul
-        className={
-          esTurista
-            ? "mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4"
-            : "mt-6 flex flex-col gap-4"
-        }
-      >
+      {/*
+        En celular: una lista de una columna, con el ícono a la izquierda y el nombre al lado.
+        Cada fila mide al menos lo que el ícono (min-h-14 = 56px) y centra el texto: con nombres de
+        una o dos líneas, todas quedan del mismo alto.
+        En tablet y computadora, las del turista pasan a 4 columnas con el ícono arriba.
+      */}
+      <ul className={cn("mt-6 flex flex-col gap-4", esTurista && "sm:grid sm:grid-cols-4 sm:gap-x-4 sm:gap-y-6")}>
         {items.map((item) => (
           <li
             key={item.texto}
-            className={esTurista ? "flex flex-col items-start gap-3" : "flex items-center gap-4"}
+            className={cn("flex min-h-14 items-center gap-4", esTurista && "sm:flex-col sm:items-start sm:gap-3")}
           >
             <span className="grid size-14 shrink-0 place-items-center rounded-full bg-durazno text-noche">
               {item.icono}

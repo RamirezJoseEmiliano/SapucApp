@@ -101,9 +101,10 @@ export async function Saludo({ searchParams }: { searchParams: Promise<Record<st
             {cuenta.icono}
             {cuenta.nombre}
           </p>
+          {/* En celular, 36px: así un nombre largo (ej. "Maximiliano") no se sale de la tarjeta. */}
           <h2
             id="saludo"
-            className="font-display mt-5 text-5xl leading-[1.05] font-semibold tracking-[-0.015em] text-balance lg:text-6xl"
+            className="font-display mt-5 text-4xl leading-[1.05] font-semibold tracking-[-0.015em] text-balance break-words sm:text-5xl lg:text-6xl"
           >
             ¡Hola, <span className="text-sol">{primerNombre}</span>!
           </h2>
