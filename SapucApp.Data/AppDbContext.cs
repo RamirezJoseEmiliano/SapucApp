@@ -28,6 +28,13 @@ namespace SapucApp.Data
             modelBuilder.Entity<Usuario>(entity =>
             {
                 entity.ToTable("Usuario");
+
+                entity.Property(u => u.Nombre)
+                    .HasMaxLength(100);
+
+                entity.Property(u => u.TelefonoWhatsapp)
+                    .HasMaxLength(30);
+
                 entity.HasIndex(u => u.Email)
                     .IsUnique();
             });

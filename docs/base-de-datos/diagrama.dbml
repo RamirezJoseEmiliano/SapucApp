@@ -1,12 +1,28 @@
 Table Usuario {
   Id int [pk, increment]
   Nombre nvarchar(100) [not null]
-  Email nvarchar(150) [not null, unique]
-  PasswordHash nvarchar(255) [not null]
+  Email nvarchar(256) [null, unique]
+  PasswordHash nvarchar(max) [null]
   TelefonoWhatsapp nvarchar(30) [null]
-  Rol int [not null, note: 'Enum RolUsuario: 1=Turista, 2=Prestador, 3=Administrador']
-  EstadoCuenta int [not null, default: 1, note: 'Enum EstadoCuenta: 1=Activa, 2=Pausada, 3=Suspendida']
+  EstadoCuenta int [not null, note: 'Enum EstadoCuenta: 1=Activa, 2=Pausada, 3=Suspendida (default C#: 1)']
   FechaCreacion datetime2 [not null]
+
+  Note: 'Hereda de IdentityUser<int>. Se omiten columnas internas de Identity (NormalizedEmail, SecurityStamp, Lockout, etc.) para mayor legibilidad.'
+}
+
+Table AspNetRoles {
+  Id int [pk, increment]
+  Name nvarchar(256) [null]
+  NormalizedName nvarchar(256) [null, unique]
+
+  Note: 'Tablas de Identity simplificadas: se omiten Claims, Logins y Tokens por no utilizarse.'
+}
+
+Table AspNetUserRoles {
+  UserId int [pk]
+  RoleId int [pk]
+
+  Note: 'Relacion N:M de ASP.NET Core Identity entre Usuario y AspNetRoles.'
 }
 
 Table Servicio {
@@ -17,17 +33,17 @@ Table Servicio {
   Categoria int [not null, note: 'Enum CategoriaServicio: 1=Alojamiento, 2=Pena, 3=Traslado, 4=Guia']
   Precio decimal(18,2) [not null]
   Zona nvarchar(100) [not null]
-  Latitud double [not null]
-  Longitud double [not null]
-  EstadoModeracion int [not null, default: 1, note: 'Enum EstadoServicio: 1=Pendiente, 2=Aprobado, 3=Rechazado']
-  EstadoPublicacion int [not null, default: 1, note: 'Enum EstadoPublicacion: 1=Activa, 2=Pausada, 3=Suspendida']
+  Latitud float [not null]
+  Longitud float [not null]
+  EstadoModeracion int [not null, note: 'Enum EstadoServicio: 1=Pendiente, 2=Aprobado, 3=Rechazado (default C#: 1)']
+  EstadoPublicacion int [not null, note: 'Enum EstadoPublicacion: 1=Activa, 2=Pausada, 3=Suspendida (default C#: 1)']
 }
 
 Table ServicioFoto {
   Id int [pk, increment]
   ServicioId int [not null]
   Url nvarchar(500) [not null]
-  Orden int [not null, default: 1, note: 'Orden de aparicion; 1 = portada']
+  Orden int [not null, note: 'Orden de aparicion; 1 = portada']
 }
 
 Table DisponibilidadServicio {
@@ -47,10 +63,12 @@ Table Reserva {
   TuristaId int [not null]
   Fecha date [not null]
   CantidadLugares int [not null, note: 'CHECK: [CantidadLugares] >= 1']
-  Estado int [not null, default: 1, note: 'Enum EstadoReserva: 1=Pendiente, 2=Confirmada, 3=Rechazada']
+  Estado int [not null, note: 'Enum EstadoReserva: 1=Pendiente, 2=Confirmada, 3=Rechazada (default C#: 1)']
   FechaSolicitud datetime2 [not null]
 }
 
+Ref: AspNetUserRoles.UserId > Usuario.Id [delete: cascade]
+Ref: AspNetUserRoles.RoleId > AspNetRoles.Id [delete: cascade]
 Ref: Servicio.PrestadorId > Usuario.Id [delete: restrict]
 Ref: ServicioFoto.ServicioId > Servicio.Id [delete: cascade]
 Ref: DisponibilidadServicio.ServicioId > Servicio.Id [delete: cascade]
