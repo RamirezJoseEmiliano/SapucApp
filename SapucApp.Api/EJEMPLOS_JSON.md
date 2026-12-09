@@ -1,7 +1,7 @@
 # Contratos de la API - SapucApp
 
 Este documento define qué envía y qué recibe el frontend en cada operación de la API.
-Las rutas marcadas como **Implementado** ya existen en `backend`; el resto es el contrato acordado que se va a implementar en las próximas ramas.
+Las rutas marcadas como **Implementado** ya existen en `backend` y el documento describe lo que hace el código. El resto es el contrato acordado que se va a implementar en las próximas ramas.
 
 | Estado | Significado |
 | --- | --- |
@@ -42,12 +42,12 @@ Las reservas **Pendientes** no consumen cupos. Recién se descuentan cuando el p
 | `POST` | `/api/auth/register` | Público | ✅ Implementado | Emiliano |
 | `POST` | `/api/auth/login` | Público | ✅ Implementado | Emiliano |
 | `GET` | `/api/users/me` | Cualquier usuario logueado | ✅ Implementado | Emiliano |
-| `POST` | `/api/servicios` | Prestador | 📝 Acordado | Hernán |
-| `GET` | `/api/servicios/mis-servicios` | Prestador | 📝 Acordado | Hernán |
-| `GET` | `/api/servicios/pendientes` | Administrador | 📝 Acordado | Hernán |
-| `PATCH` | `/api/servicios/{id}/moderacion` | Administrador | 📝 Acordado | Hernán |
-| `GET` | `/api/servicios` | Público | 📝 Acordado | Hernán |
-| `GET` | `/api/servicios/{id}` | Público | 📝 Acordado | Hernán |
+| `POST` | `/api/servicios` | Prestador | ✅ Implementado | Emiliano |
+| `GET` | `/api/servicios/mios` | Prestador | ✅ Implementado | Emiliano |
+| `GET` | `/api/servicios/pendientes` | Administrador | ✅ Implementado | Emiliano |
+| `PATCH` | `/api/servicios/{id}/moderacion` | Administrador | ✅ Implementado | Emiliano |
+| `GET` | `/api/servicios` | Público | ✅ Implementado | Emiliano |
+| `GET` | `/api/servicios/{id}` | Público | ✅ Implementado | Emiliano |
 | `POST` | `/api/reservas` | Turista | 📝 Acordado | Emiliano |
 | `GET` | `/api/reservas/mis-reservas` | Turista | 📝 Acordado | Emiliano |
 | `GET` | `/api/reservas/recibidas` | Prestador | 📝 Acordado | Emiliano |
@@ -135,8 +135,8 @@ Todas las rutas de servicios devuelven este objeto (o un array de él).
   "latitud": -28.5361,
   "longitud": -57.1725,
   "disponibilidades": [
-    { "fecha": "2027-01-09", "cupoTotal": 4 },
-    { "fecha": "2027-01-10", "cupoTotal": 4 }
+    { "fecha": "2027-01-09", "cupoTotal": 4, "cuposDisponibles": 2 },
+    { "fecha": "2027-01-10", "cupoTotal": 4, "cuposDisponibles": 4 }
   ],
   "fechaCupos": "2027-01-09",
   "cuposDisponibles": 2,
@@ -146,12 +146,12 @@ Todas las rutas de servicios devuelven este objeto (o un array de él).
 }
 ```
 
-- `fechaCupos` y `cuposDisponibles` solo vienen cargados cuando la consulta incluye `?fecha=`. Sin fecha, ambos son `null`.
-- `disponibilidades` muestra el cupo **total** de cada fecha. Lo que queda libre es `cuposDisponibles`.
+- Cada elemento de `disponibilidades` trae el cupo total de esa fecha y los lugares que **quedan libres** (`cuposDisponibles`), ordenados por fecha.
+- `fechaCupos` y `cuposDisponibles` (los de primer nivel) solo vienen cargados en el catálogo cuando la consulta incluye `?fecha=`. En el resto de los casos son `null`; los cupos de cada día se leen en `disponibilidades`.
 
 ---
 
-## 3. Publicación y moderación de servicios 📝
+## 3. Publicación y moderación de servicios ✅
 
 ### `POST /api/servicios` → `201 Created` 🔒 Prestador
 
@@ -178,15 +178,15 @@ Solicitud (`CrearServicioDto`):
 }
 ```
 
-Respuesta: un `ServicioResponseDto` con `estadoModeracion: "Pendiente"`.
+Respuesta: un `ServicioResponseDto` con `estadoModeracion: "Pendiente"`. El header `Location` apunta a `/api/servicios/{id}`.
 
 Validaciones:
 
-- `titulo` (máximo 150), `descripcion` (máximo 2000) y `zona` (máximo 100) son obligatorios.
+- `titulo` (máximo 150), `descripcion` (máximo 2000) y `zona` (máximo 100) son obligatorios y no pueden ser solo espacios.
 - `precio` tiene que ser mayor a 0.
-- Se aceptan hasta 10 fotos (URLs).
+- Se aceptan hasta 10 fotos. Cada una tiene que ser una URL `http` o `https` de hasta 500 caracteres. Las vacías se ignoran.
 - `latitud` entre -90 y 90, `longitud` entre -180 y 180.
-- `cupoTotal` no puede ser negativo, y no se puede repetir una fecha dentro de `disponibilidades`.
+- En `disponibilidades`: `cupoTotal` no puede ser negativo, no se puede repetir una fecha y no se aceptan fechas pasadas.
 
 | Código | Cuándo |
 | --- | --- |
@@ -194,9 +194,9 @@ Validaciones:
 | `401` | Sin token. |
 | `403` | El usuario no es Prestador. |
 
-### `GET /api/servicios/mis-servicios` → `200 OK` 🔒 Prestador
+### `GET /api/servicios/mios` → `200 OK` 🔒 Prestador
 
-Devuelve todos los servicios del prestador logueado, **en cualquier estado** (Pendiente, Aprobado, Rechazado). Sirve para que el prestador vea si su publicación quedó pendiente.
+Devuelve todos los servicios del prestador logueado, **en cualquier estado** (Pendiente, Aprobado, Rechazado), del más nuevo al más viejo. Sirve para que el prestador vea si su publicación quedó pendiente.
 
 Respuesta: `ServicioResponseDto[]`.
 
@@ -217,6 +217,8 @@ Solicitud (`ModerarServicioDto`):
 - `true`: pasa a `"Aprobado"` y empieza a aparecer en el catálogo.
 - `false`: pasa a `"Rechazado"` y queda fuera del catálogo.
 
+Un servicio ya moderado se puede volver a moderar (por ejemplo, pasar de Aprobado a Rechazado).
+
 Respuesta: el `ServicioResponseDto` actualizado.
 
 | Código | Cuándo |
@@ -224,21 +226,22 @@ Respuesta: el `ServicioResponseDto` actualizado.
 | `400` | Falta `aprobar`. |
 | `403` | El usuario no es Administrador. |
 | `404` | No existe un servicio con ese `id`. |
-| `409` | El servicio ya fue moderado (no está Pendiente). |
 
 ---
 
-## 4. Catálogo 📝
+## 4. Catálogo ✅
 
 ### `GET /api/servicios` → `200 OK` (público, sin token)
 
-Devuelve solo servicios con `estadoModeracion: "Aprobado"` y `estadoPublicacion: "Activa"`. Todos los filtros son opcionales y se pueden combinar.
+Devuelve solo servicios con `estadoModeracion: "Aprobado"` y `estadoPublicacion: "Activa"`, cuyo prestador tenga la cuenta activa. Vienen ordenados por título. Todos los filtros son opcionales y se pueden combinar.
 
 | Parámetro | Ejemplo | Comportamiento |
 | --- | --- | --- |
 | `categoria` | `?categoria=2` o `?categoria=Pena` | Filtra por categoría. Acepta número o texto. |
-| `zona` | `?zona=Corrientes` | Coincidencia parcial, sin distinguir mayúsculas. |
-| `fecha` | `?fecha=2027-01-15` | Devuelve solo servicios con disponibilidad cargada **y al menos 1 cupo libre** esa fecha. Completa `fechaCupos` y `cuposDisponibles`. |
+| `zona` | `?zona=Corrientes` | Coincidencia parcial (la zona contiene el texto buscado). |
+| `fecha` | `?fecha=2027-01-15` | Devuelve solo servicios con disponibilidad cargada esa fecha. Completa `fechaCupos` y `cuposDisponibles`. |
+
+> ⚠️ El filtro por `fecha` incluye servicios **sin lugares libres** ese día (`cuposDisponibles: 0`). El front tiene que mostrarlos como agotados o deshabilitar el botón de reservar.
 
 Ejemplo: `GET /api/servicios?categoria=2&fecha=2027-01-15&zona=Corrientes`
 
@@ -250,10 +253,10 @@ Respuesta: `ServicioResponseDto[]`. Si no hay resultados, devuelve `[]` (no es u
 
 ### `GET /api/servicios/{id}` → `200 OK` (público)
 
-Detalle de un servicio. Acepta el mismo `?fecha=` para calcular los cupos de ese día.
+Detalle de un servicio. No recibe `?fecha=`: los cupos libres de cada día vienen en `disponibilidades`.
 
-- Un servicio aprobado y activo lo puede ver cualquiera.
-- Uno pendiente, rechazado o pausado solo lo ven su prestador y el administrador. Para el resto responde `404`.
+- Un servicio aprobado, activo y con prestador activo lo puede ver cualquiera.
+- Uno pendiente, rechazado, pausado o de un prestador suspendido solo lo ven su prestador y el administrador. Para el resto responde `404`.
 
 ---
 
