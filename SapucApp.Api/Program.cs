@@ -58,11 +58,24 @@ namespace SapucApp.Api
                         Description = "Pegá el token que devuelve /api/auth/login (sin la palabra Bearer)."
                     };
 
-                    document.Security ??= [];
-                    document.Security.Add(new OpenApiSecurityRequirement
+                    // Le decimos a cada endpoint que use el esquema Bearer.
+                    // Así Swagger UI manda el header "Authorization: Bearer <token>" en cada request.
+                    foreach (var pathItem in document.Paths.Values)
                     {
-                        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
-                    });
+                        if (pathItem.Operations is null)
+                        {
+                            continue;
+                        }
+
+                        foreach (var operation in pathItem.Operations.Values)
+                        {
+                            operation.Security ??= [];
+                            operation.Security.Add(new OpenApiSecurityRequirement
+                            {
+                                [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+                            });
+                        }
+                    }
 
                     return Task.CompletedTask;
                 });
@@ -90,6 +103,7 @@ namespace SapucApp.Api
 
             builder.Services.AddScoped<AuthService>();
             builder.Services.AddScoped<UsuarioService>();
+            builder.Services.AddScoped<ServicioService>();
 
             // ===== CORS =====
             // Permite que el front (Next.js) llame a la API desde otro origen y mande cookies.

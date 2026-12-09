@@ -11,6 +11,14 @@ namespace SapucApp.Services.DTOs
         public required int CupoTotal { get; set; }
     }
 
+    // disponibilidad que se manda al front, con los lugares que quedan libres
+    public class DisponibilidadResponseDto
+    {
+        public DateOnly Fecha { get; set; }
+        public int CupoTotal { get; set; }
+        public int CuposDisponibles { get; set; }
+    }
+
     // formulario de ingreso (lo manda el Prestador)
     public class CrearServicioDto
     {
@@ -56,7 +64,7 @@ namespace SapucApp.Services.DTOs
         public string Zona { get; set; } = string.Empty;
         public double Latitud { get; set; }
         public double Longitud { get; set; }
-        public List<DisponibilidadServicioDto> Disponibilidades { get; set; } = new();
+        public List<DisponibilidadResponseDto> Disponibilidades { get; set; } = new();
         public DateOnly? FechaCupos { get; set; }
         public int? CuposDisponibles { get; set; }
         public string EstadoModeracion { get; set; } = string.Empty;
