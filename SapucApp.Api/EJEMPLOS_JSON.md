@@ -5,7 +5,8 @@ Las rutas marcadas como **Implementado** ya existen en `backend` y el documento 
 
 | Estado | Significado |
 | --- | --- |
-| ✅ Implementado | Ya se puede probar en Swagger (`/swagger`) o con `SapucApp.Api.http`. |
+| ✅ Implementado | Ya está en `backend`. Se puede probar en Swagger (`/swagger`) o con `SapucApp.Api.http`. |
+| 🔀 En PR | Implementado y probado en la rama `feat/servicios-reservas`, esperando revisión para entrar a `backend`. El front puede programar contra este contrato. |
 | 📝 Acordado | Contrato definido, falta implementarlo. El front puede trabajar con estos ejemplos. |
 
 ## 0. Reglas generales
@@ -16,7 +17,7 @@ Las rutas marcadas como **Implementado** ya existen en `backend` y el documento 
 - **Enums en respuestas:** se reciben como **texto** (`"Pena"`, `"Pendiente"`, etc.).
 - **Fechas:** `DateOnly` en formato `"AAAA-MM-DD"` (ejemplo: `"2027-01-09"`).
 - **Listados:** devuelven un **array JSON** (`[...]`), sin objeto contenedor ni paginación.
-- **Errores:** todos los errores que arma la API usan el formato `ErrorResponseDto` (sección 5). **Excepción:** los `401` (sin token o con token vencido) y `403` (rol incorrecto) que genera el propio framework llegan **con cuerpo vacío**. El front tiene que decidir por el código de estado, no por el cuerpo.
+- **Errores:** todos los errores que arma la API usan el formato `ErrorResponseDto` (sección 6). **Excepción:** los `401` (sin token o con token vencido) y `403` (rol incorrecto) que genera el propio framework llegan **con cuerpo vacío**. El front tiene que decidir por el código de estado, no por el cuerpo.
 
 ### Valores de los enums
 
@@ -42,16 +43,18 @@ Las reservas **Pendientes** no consumen cupos. Recién se descuentan cuando el p
 | `POST` | `/api/auth/register` | Público | ✅ Implementado | Emiliano |
 | `POST` | `/api/auth/login` | Público | ✅ Implementado | Emiliano |
 | `GET` | `/api/users/me` | Cualquier usuario logueado | ✅ Implementado | Emiliano |
-| `POST` | `/api/servicios` | Prestador | ✅ Implementado | Emiliano |
-| `GET` | `/api/servicios/mios` | Prestador | ✅ Implementado | Emiliano |
-| `GET` | `/api/servicios/pendientes` | Administrador | ✅ Implementado | Emiliano |
-| `PATCH` | `/api/servicios/{id}/moderacion` | Administrador | ✅ Implementado | Emiliano |
-| `GET` | `/api/servicios` | Público | ✅ Implementado | Emiliano |
-| `GET` | `/api/servicios/{id}` | Público | ✅ Implementado | Emiliano |
-| `POST` | `/api/reservas` | Turista | 📝 Acordado | Emiliano |
-| `GET` | `/api/reservas/mis-reservas` | Turista | 📝 Acordado | Emiliano |
-| `GET` | `/api/reservas/recibidas` | Prestador | 📝 Acordado | Emiliano |
-| `PATCH` | `/api/reservas/{id}/estado` | Prestador dueño del servicio | 📝 Acordado | Hernán + Ramiro (cupos) |
+| `POST` | `/api/servicios` | Prestador | 🔀 En PR | Hernán |
+| `GET` | `/api/servicios/mios` | Prestador | 🔀 En PR | Hernán |
+| `GET` | `/api/servicios/pendientes` | Administrador | 🔀 En PR | Hernán |
+| `PATCH` | `/api/servicios/{id}/moderacion` | Administrador | 🔀 En PR | Hernán |
+| `GET` | `/api/servicios` | Público | 🔀 En PR | Hernán |
+| `GET` | `/api/servicios/{id}` | Público | 🔀 En PR | Hernán |
+| `POST` | `/api/reservas` | Turista | 🔀 En PR | Hernán |
+| `GET` | `/api/reservas/mias` | Turista | 🔀 En PR | Hernán |
+| `GET` | `/api/reservas/recibidas` | Prestador | 🔀 En PR | Hernán |
+| `PATCH` | `/api/reservas/{id}/estado` | Prestador dueño del servicio | 🔀 En PR | Hernán + Ramiro (cupos) |
+
+> El código de servicios y reservas parte de la implementación de Emiliano (rama `respaldo/servicios-reservas-emiliano`), con correcciones y pruebas de Hernán.
 
 ---
 
@@ -151,7 +154,7 @@ Todas las rutas de servicios devuelven este objeto (o un array de él).
 
 ---
 
-## 3. Publicación y moderación de servicios ✅
+## 3. Publicación y moderación de servicios 🔀
 
 ### `POST /api/servicios` → `201 Created` 🔒 Prestador
 
@@ -229,7 +232,7 @@ Respuesta: el `ServicioResponseDto` actualizado.
 
 ---
 
-## 4. Catálogo ✅
+## 4. Catálogo 🔀
 
 ### `GET /api/servicios` → `200 OK` (público, sin token)
 
@@ -260,7 +263,7 @@ Detalle de un servicio. No recibe `?fecha=`: los cupos libres de cada día viene
 
 ---
 
-## 5. Reservas 📝
+## 5. Reservas 🔀
 
 ### Objeto de respuesta (`ReservaResponseDto`)
 
@@ -273,15 +276,17 @@ Detalle de un servicio. No recibe `?fecha=`: los cupos libres de cada día viene
   "nombrePrestador": "Carlos Gómez",
   "fecha": "2027-01-09",
   "cantidadLugares": 2,
-  "estado": "Pendiente",
-  "whatsappUrl": null
+  "estado": "Confirmada",
+  "whatsappUrl": "https://wa.me/5493794112233?text=Hola%2C%20soy%20Laura%20Fern%C3%A1ndez..."
 }
 ```
 
-`whatsappUrl` es `null` mientras la reserva no esté **Confirmada**. Cuando se confirma:
+`whatsappUrl` es `null` mientras la reserva esté **Pendiente** o **Rechazada**, para los dos perfiles. Cuando se confirma:
 
-- En `mis-reservas` (turista): link al WhatsApp del **prestador**, por ejemplo `"https://wa.me/5493794112233"`.
-- En `recibidas` (prestador): link al WhatsApp del **turista**, si cargó su teléfono. Si no lo cargó, sigue en `null`.
+- En `mias` (turista): link al WhatsApp del **prestador**.
+- En `recibidas` (prestador): link al WhatsApp del **turista**.
+
+El link ya trae un mensaje armado (`?text=...`) con el servicio y la fecha. Si la otra persona no cargó su teléfono, sigue en `null`. El front solo tiene que mostrar el botón cuando `whatsappUrl` no sea `null`.
 
 ### `POST /api/reservas` → `201 Created` 🔒 Turista
 
@@ -295,21 +300,26 @@ Solicitud (`CrearReservaDto`):
 }
 ```
 
-La reserva se guarda como `"Pendiente"` y **no descuenta cupos**.
+La reserva se guarda como `"Pendiente"` y **no descuenta cupos**. Respuesta: el `ReservaResponseDto` creado.
 
 | Código | Cuándo |
 | --- | --- |
-| `400` | `cantidadLugares` menor a 1, o el servicio no tiene disponibilidad cargada esa fecha. |
+| `400` | `cantidadLugares` menor a 1, fecha pasada, o el servicio no tiene disponibilidad cargada esa fecha. |
+| `403` | El usuario no es Turista. |
 | `404` | El servicio no existe o no está aprobado y activo. |
-| `409` | No alcanzan los cupos disponibles para esa fecha. |
+| `409` | No alcanzan los cupos libres para esa fecha, o el turista ya tiene una reserva Pendiente o Confirmada para ese servicio y fecha. |
 
-### `GET /api/reservas/mis-reservas` → `200 OK` 🔒 Turista
+### `GET /api/reservas/mias` → `200 OK` 🔒 Turista
 
 Reservas del turista logueado, de la más nueva a la más vieja. Respuesta: `ReservaResponseDto[]`.
 
 ### `GET /api/reservas/recibidas` → `200 OK` 🔒 Prestador
 
-Solicitudes recibidas en los servicios del prestador logueado. Respuesta: `ReservaResponseDto[]`.
+Solicitudes recibidas en los servicios del prestador logueado, ordenadas por fecha del servicio y después por orden de llegada. Respuesta: `ReservaResponseDto[]`.
+
+| Parámetro | Ejemplo | Comportamiento |
+| --- | --- | --- |
+| `estado` (opcional) | `?estado=Pendiente` o `?estado=1` | Filtra por estado. Acepta número o texto. |
 
 ### `PATCH /api/reservas/{id}/estado` → `200 OK` 🔒 Prestador dueño del servicio
 
@@ -324,12 +334,12 @@ Solicitud (`CambiarEstadoReservaDto`):
 
 Solo se puede responder una reserva **Pendiente**. Confirmar dos veces la misma reserva no vuelve a descontar.
 
-Respuesta: el `ReservaResponseDto` actualizado.
+Respuesta: el `ReservaResponseDto` actualizado (con la vista del prestador: `whatsappUrl` apunta al turista).
 
 | Código | Cuándo |
 | --- | --- |
-| `403` | La reserva es de un servicio de otro prestador. |
-| `404` | No existe la reserva. |
+| `403` | El usuario no es Prestador. |
+| `404` | No existe la reserva, **o es de un servicio de otro prestador** (para no revelar reservas ajenas, se responde como si no existiera). |
 | `409` | La reserva ya fue respondida, o al confirmar ya no quedan cupos suficientes (por ejemplo, porque otra reserva tomó los últimos lugares). |
 
 ---
