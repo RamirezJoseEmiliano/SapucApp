@@ -17,11 +17,11 @@ export const LIMITES = {
 } as const;
 
 export const MENSAJES = {
-  emailVacio: "Escribí tu correo electrónico.",
-  emailInvalido: "Revisá el correo: tiene que tener una @ y un punto, como nombre@gmail.com.",
-  emailLargo: `El correo es demasiado largo (máximo ${LIMITES.email} caracteres).`,
+  emailVacio: "Escribí tu email.",
+  emailInvalido: "Revisá el email: tiene que tener una @ y un punto, como nombre@gmail.com.",
+  emailLargo: `El email es demasiado largo (máximo ${LIMITES.email} caracteres).`,
   emailCaracteres:
-    "Los correos no llevan tildes, eñes ni espacios. Revisalo: por ejemplo, munoz@gmail.com.",
+    "Los emails no llevan tildes, eñes ni espacios. Revisalo: por ejemplo, munoz@gmail.com.",
   passwordVacia: "Escribí tu contraseña.",
   passwordCorta: `La contraseña tiene que tener al menos ${LIMITES.passwordMinimo} letras o números.`,
   nombreVacio: "Escribí tu nombre y apellido.",

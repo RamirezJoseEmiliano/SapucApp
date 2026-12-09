@@ -1,39 +1,58 @@
+import { LogOut } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { salir } from "@/actions/auth";
-import { obtenerUsuarioActual } from "@/lib/usuario-actual";
+import { Proximamente, ProximamenteCargando } from "@/components/inicio/proximamente";
+import { Saludo, SaludoCargando } from "@/components/inicio/saludo";
+import { Logo } from "@/components/marca/logo";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Inicio" };
 
-// ESQUELETO FUNCIONAL: el diseño se aplica después.
+// Con Cache Components, todo lo que no depende del usuario (encabezado, dato cultural) se prerenderiza
+// y aparece al instante; lo que lee la sesión va dentro de <Suspense> y llega enseguida después.
 export default function PaginaInicio({ searchParams }: PageProps<"/inicio">) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-6">
-      {/* Leer la sesión pasa en el momento del pedido: por eso va dentro de <Suspense>. */}
-      <Suspense fallback={<p>Cargando tus datos…</p>}>
-        <Saludo searchParams={searchParams} />
-      </Suspense>
-      <form action={salir}>
-        <button type="submit">Cerrar sesión</button>
-      </form>
-    </main>
-  );
-}
+    <div className="flex min-h-dvh flex-col">
+      <header className="border-b-2 border-border">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
+          <Logo tono="claro" />
+          {/* Un <form> con la Server Action: funciona aunque el JavaScript no haya cargado. */}
+          <form action={salir}>
+            <button type="submit" className={cn(buttonVariants({ variant: "outline", size: "lg" }))}>
+              <LogOut aria-hidden className="max-sm:hidden" />
+              Cerrar sesión
+            </button>
+          </form>
+        </div>
+      </header>
 
-async function Saludo({ searchParams }: Pick<PageProps<"/inicio">, "searchParams">) {
-  const usuario = await obtenerUsuarioActual();
-  const { bienvenida } = await searchParams;
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-8 lg:py-10">
+        {/* Título principal fijo (para lectores de pantalla): está aunque los datos todavía estén cargando. */}
+        <h1 className="sr-only">Tu inicio en SapucApp</h1>
 
-  if (!usuario) {
-    return <p role="alert">No pudimos cargar tus datos. Revisá tu conexión y recargá la página.</p>;
-  }
+        <Suspense fallback={<SaludoCargando />}>
+          <Saludo searchParams={searchParams} />
+        </Suspense>
 
-  return (
-    <div>
-      {bienvenida === "1" && <p role="status">¡Tu cuenta está lista!</p>}
-      <h1 className="text-3xl font-bold">¡Hola, {usuario.nombre}!</h1>
-      <p>Tu cuenta: {usuario.rol}</p>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+          <Suspense fallback={<ProximamenteCargando />}>
+            <Proximamente />
+          </Suspense>
+
+          <section aria-labelledby="sabias-que" className="rounded-3xl bg-sol p-6 text-noche sm:p-8">
+            <h2 id="sabias-que" className="font-display text-3xl font-semibold">
+              ¿Sabías que…?
+            </h2>
+            <p className="mt-3 text-lg leading-relaxed">
+              Desde 2020, el chamamé es <strong>Patrimonio Cultural Inmaterial de la Humanidad</strong>{" "}
+              (UNESCO). Y su grito, el sapucay, puede ser de alegría, de pena o de coraje.
+            </p>
+          </section>
+        </div>
+      </main>
     </div>
   );
 }

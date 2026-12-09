@@ -18,15 +18,13 @@ const ESTADO_INICIAL: EstadoFormulario<CampoIngreso> = {};
 export function FormularioIngreso() {
   // useActionState conecta el formulario con la Server Action y nos da su última respuesta.
   const [estado, accion, enviando] = useActionState(ingresar, ESTADO_INICIAL);
-  const { formRef, avisoRef, errores, aviso, alCambiar, alSalir, alEnviar } = useErroresFormulario(
-    estado,
-    validarCampoIngreso,
-    CAMPOS_INGRESO,
-  );
+  const { formRef, avisoRef, errores, aviso, avisoDelServidor, alCambiar, alSalir, alEnviar } =
+    useErroresFormulario(estado, validarCampoIngreso, CAMPOS_INGRESO);
 
-  const enlaces: EnlaceError[] = CAMPOS_INGRESO.flatMap((campo) =>
-    errores[campo] ? [{ campo, texto: errores[campo] }] : [],
-  );
+  const enlaces: EnlaceError[] = CAMPOS_INGRESO.flatMap((campo) => {
+    const texto = errores[campo];
+    return texto ? [{ campo, texto }] : [];
+  });
 
   return (
     <form
@@ -42,7 +40,12 @@ export function FormularioIngreso() {
       className="flex flex-col gap-7"
     >
       {aviso && (
-        <ResumenErrores ref={avisoRef} titulo="No pudimos hacerte ingresar" enlaces={enlaces}>
+        <ResumenErrores
+          ref={avisoRef}
+          titulo="No pudimos hacerte ingresar"
+          enlaces={enlaces}
+          sugerencia={avisoDelServidor ? estado.sugerencia : undefined}
+        >
           {aviso}
         </ResumenErrores>
       )}

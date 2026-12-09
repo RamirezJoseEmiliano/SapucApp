@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 
-import { RUTA_INGRESAR, RUTA_INICIO, destinoSeguro } from "@/lib/rutas";
+import { RUTA_INGRESAR, RUTA_INICIO, RUTA_REGISTRO, destinoSeguro } from "@/lib/rutas";
 import { borrarSesion, guardarSesion } from "@/lib/sesion";
 import {
   CAMPOS_INGRESO,
@@ -29,13 +29,12 @@ const AVISOS = {
   revisarCampos: "Hay datos para revisar. Te marcamos abajo qué corregir.",
   revisarDatos:
     "No pudimos crear la cuenta con esos datos. Revisalos e intentá de nuevo; si sigue pasando, probá con otro correo.",
-  datosIncorrectos:
-    "El correo o la contraseña no coinciden con los de una cuenta de SapucApp.",
+  datosIncorrectos: "El email o la contraseña no coinciden con los de una cuenta de SapucApp.",
   passwordDeNuevo: "Volvé a escribir tu contraseña. Tocá «Mostrar» para ver si está bien escrita.",
   cuentaSuspendida:
     "Tu cuenta está suspendida por ahora. Escribile al equipo de SapucApp para que te ayude.",
-  emailRegistrado: "Ya hay una cuenta con este correo.",
-  emailRegistradoCampo: "Este correo ya tiene una cuenta. Ingresá con él o usá otro correo.",
+  emailRegistrado: "Ya hay una cuenta con este email.",
+  emailRegistradoCampo: "Este email ya tiene una cuenta. Ingresá con él o usá otro email.",
   sinConexion:
     "No pudimos conectarnos con SapucApp. Revisá tu conexión a internet e intentá de nuevo en un ratito.",
   errorGeneral: "Algo salió mal de nuestro lado. Por favor, intentá de nuevo en unos minutos.",
@@ -75,6 +74,7 @@ export async function ingresar(
           mensaje: AVISOS.datosIncorrectos,
           errores: { password: AVISOS.passwordDeNuevo },
           valores,
+          sugerencia: { texto: "¿Nunca te registraste? Creá tu cuenta", href: RUTA_REGISTRO },
         };
       case 403:
         return { mensaje: AVISOS.cuentaSuspendida, valores };
@@ -127,6 +127,7 @@ export async function registrarse(
         mensaje: AVISOS.emailRegistrado,
         errores: { email: AVISOS.emailRegistradoCampo },
         valores,
+        sugerencia: { texto: "Ingresá con ese email", href: RUTA_INGRESAR },
       };
     }
     return { mensaje: avisoGeneral(resultado.error), valores };

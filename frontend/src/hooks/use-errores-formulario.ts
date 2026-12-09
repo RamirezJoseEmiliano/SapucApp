@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from "re
 
 import type { EstadoFormulario } from "@/types/formularios";
 
+type ErroresLocales<Campo extends string> = Partial<Record<Campo, string | undefined>>;
+
 /**
  * Decide qué error mostrar en cada campo de un formulario, pensando en que sea fácil de corregir:
  * - Al salir de un campo con algo escrito, avisa si está mal (sin esperar a que envíe).
@@ -24,13 +26,24 @@ export function useErroresFormulario<Campo extends string>(
 
   // Errores que detectamos en el navegador. Tienen prioridad sobre los del servidor;
   // un valor undefined significa "este campo ya está bien" (y oculta el error viejo del servidor).
-  const [locales, setLocales] = useState<Partial<Record<Campo, string | undefined>>>({});
+  const [locales, setLocales] = useState<ErroresLocales<Campo>>({});
+  // Aviso general del navegador. "" = no mostrar ninguno (por ejemplo, mientras se envía).
   const [avisoLocal, setAvisoLocal] = useState<string | null>(null);
-  // Cada vez que sube, después de mostrar los errores llevamos el foco al primero.
   const [pedidoDeFoco, setPedidoDeFoco] = useState(0);
 
-  const errores: Partial<Record<Campo, string | undefined>> = { ...estado.errores, ...locales };
+  // Cuando llega una respuesta nueva del servidor, sus errores pasan a mandar.
+  // (Es el patrón de React para "ajustar un estado cuando cambia una prop", sin useEffect.)
+  const [estadoVisto, setEstadoVisto] = useState(estado);
+  if (estado !== estadoVisto) {
+    setEstadoVisto(estado);
+    setLocales({});
+    setAvisoLocal(null);
+  }
+
+  const errores: ErroresLocales<Campo> = { ...estado.errores, ...locales };
   const aviso = avisoLocal ?? estado.mensaje;
+  /** true si el aviso que se ve vino del servidor (para mostrar sugerencias como "Creá tu cuenta"). */
+  const avisoDelServidor = avisoLocal === null && Boolean(estado.mensaje);
 
   /** A qué campo pertenece un input según su name ("whatsappArea" → "whatsapp"). */
   function campoDe(nombre: string | null | undefined): Campo | undefined {
@@ -62,20 +75,21 @@ export function useErroresFormulario<Campo extends string>(
   /** Devuelve true si se puede enviar. Si no, muestra los errores y después enfoca el primero. */
   function alEnviar(evento: FormEvent<HTMLFormElement>, avisoSiHayErrores: string) {
     const datos = new FormData(evento.currentTarget);
-    const nuevos: Partial<Record<Campo, string | undefined>> = {};
+    const nuevos: ErroresLocales<Campo> = {};
     for (const campo of campos) nuevos[campo] = validarCampo(campo, datos);
 
-    if (!Object.values(nuevos).some(Boolean)) {
-      setLocales({}); // todo bien: que manden los errores que devuelva el servidor
-      setAvisoLocal(null);
-      return true;
+    if (Object.values(nuevos).some(Boolean)) {
+      evento.preventDefault();
+      setLocales(nuevos);
+      setAvisoLocal(avisoSiHayErrores);
+      setPedidoDeFoco((n) => n + 1);
+      return false;
     }
 
-    evento.preventDefault();
+    // Todo bien en el navegador: escondemos los errores viejos mientras esperamos la respuesta.
     setLocales(nuevos);
-    setAvisoLocal(avisoSiHayErrores);
-    setPedidoDeFoco((n) => n + 1);
-    return false;
+    setAvisoLocal("");
+    return true;
   }
 
   // Errores detectados al enviar: el foco se mueve cuando ya están en pantalla.
@@ -88,7 +102,7 @@ export function useErroresFormulario<Campo extends string>(
     if (estado.errores || estado.mensaje) enfocarPrimerError(formRef.current, avisoRef.current);
   }, [estado]);
 
-  return { formRef, avisoRef, errores, aviso, alCambiar, alSalir, alEnviar };
+  return { formRef, avisoRef, errores, aviso, avisoDelServidor, alCambiar, alSalir, alEnviar };
 }
 
 /** El atributo name del elemento que disparó el evento (un input, un radio...). */
@@ -97,12 +111,12 @@ function nombreDe(elemento: EventTarget | null): string | null {
 }
 
 /**
- * Enfoca la primera cajita marcada con aria-invalid que se vea en pantalla
- * (una cajita dentro de un desplegable cerrado no cuenta). Si no hay ninguna, enfoca el aviso general.
+ * Enfoca la primera cajita con error que se vea en pantalla (una cajita dentro de un desplegable
+ * cerrado no cuenta). Los radios se marcan con data-invalido. Si no hay ninguna, enfoca el aviso general.
  */
 function enfocarPrimerError(form: HTMLFormElement | null, aviso: HTMLElement | null) {
   const invalida = Array.from(
-    form?.querySelectorAll<HTMLElement>('[aria-invalid="true"]') ?? [],
+    form?.querySelectorAll<HTMLElement>('[aria-invalid="true"], [data-invalido="true"]') ?? [],
   ).find((elemento) => elemento.getClientRects().length > 0);
 
   const destino = invalida ?? aviso;

@@ -1,14 +1,9 @@
 "use client";
 
 import { Check, Circle, Eye, EyeOff } from "lucide-react";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type ComponentProps,
-  type KeyboardEvent,
-} from "react";
+import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
+
+import { cn } from "@/lib/utils";
 
 import { CampoTexto } from "./campo-texto";
 
@@ -31,7 +26,7 @@ export function CampoContrasena({ autoComplete, minimo, ...props }: CampoContras
   const [mayusculas, setMayusculas] = useState(false);
   const [largo, setLargo] = useState(0);
 
-  // Después de enviar, React limpia la contraseña (no la devolvemos por seguridad): reiniciamos el contador.
+  // Después de enviar, React vacía la contraseña (no la devolvemos por seguridad): reiniciamos el contador.
   useEffect(() => {
     const form = inputRef.current?.form;
     const reiniciar = () => setLargo(0);
@@ -50,14 +45,15 @@ export function CampoContrasena({ autoComplete, minimo, ...props }: CampoContras
       <>
         {minimo !== undefined && (
           <span
-            aria-live="polite"
-            data-cumple={cumpleMinimo || undefined}
-            className="requisito flex items-center gap-2"
+            className={cn(
+              "flex items-start gap-2",
+              cumpleMinimo && "font-bold text-exito",
+            )}
           >
             {cumpleMinimo ? (
-              <Check aria-hidden className="size-5 shrink-0" strokeWidth={3} />
+              <Check aria-hidden className="mt-0.5 size-6 shrink-0" strokeWidth={3} />
             ) : (
-              <Circle aria-hidden className="size-5 shrink-0" />
+              <Circle aria-hidden className="mt-0.5 size-6 shrink-0" />
             )}
             {cumpleMinimo
               ? `Listo: tiene ${minimo} o más letras o números.`
@@ -65,7 +61,7 @@ export function CampoContrasena({ autoComplete, minimo, ...props }: CampoContras
           </span>
         )}
         {mayusculas && (
-          <span role="status" className="mt-1 block font-bold text-foreground">
+          <span className="mt-1 block font-bold text-foreground">
             Ojo: tenés activadas las MAYÚSCULAS.
           </span>
         )}
@@ -73,31 +69,37 @@ export function CampoContrasena({ autoComplete, minimo, ...props }: CampoContras
     ) : undefined;
 
   return (
-    <CampoTexto
-      {...props}
-      ref={inputRef}
-      nombre="password"
-      type={visible ? "text" : "password"}
-      autoComplete={autoComplete}
-      autoCapitalize="none"
-      autoCorrect="off"
-      spellCheck={false}
-      onKeyDown={revisarMayusculas}
-      onKeyUp={revisarMayusculas}
-      onChange={(evento: ChangeEvent<HTMLInputElement>) => setLargo(evento.target.value.length)}
-      ayuda={ayuda}
-      extra={
-        <button
-          type="button"
-          onClick={() => setVisible((v) => !v)}
-          aria-pressed={visible}
-          aria-controls="password"
-          className="boton-mostrar inline-flex h-14 shrink-0 items-center gap-2 rounded-xl border-2 border-input bg-card px-4 text-lg font-bold text-foreground"
-        >
-          {visible ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
-          {visible ? "Ocultar" : "Mostrar"}
-        </button>
-      }
-    />
+    <>
+      <CampoTexto
+        {...props}
+        ref={inputRef}
+        nombre="password"
+        type={visible ? "text" : "password"}
+        autoComplete={autoComplete}
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        onKeyDown={revisarMayusculas}
+        onKeyUp={revisarMayusculas}
+        onChange={(evento) => setLargo(evento.currentTarget.value.length)}
+        ayuda={ayuda}
+        extra={
+          <button
+            type="button"
+            onClick={() => setVisible((v) => !v)}
+            aria-controls="password"
+            className="m-1.5 inline-flex shrink-0 items-center gap-2 rounded-lg bg-secondary px-3.5 text-lg font-bold text-noche transition-[background-color,transform] duration-150 hover:bg-[#ffdcc0] active:scale-[0.97]"
+          >
+            {visible ? <EyeOff aria-hidden className="size-6" /> : <Eye aria-hidden className="size-6" />}
+            {visible ? "Ocultar" : "Mostrar"}
+            <span className="sr-only"> contraseña</span>
+          </button>
+        }
+      />
+      {/* Aviso para lectores de pantalla cuando cambia la visibilidad. */}
+      <p className="sr-only" aria-live="polite">
+        {visible ? "La contraseña está visible." : ""}
+      </p>
+    </>
   );
 }

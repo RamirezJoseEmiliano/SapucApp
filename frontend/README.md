@@ -35,12 +35,33 @@ src/
 │   └── validaciones.ts       Reglas de los formularios (navegador y servidor) y WhatsApp
 ├── hooks/use-errores-formulario.ts   Qué error mostrar en cada campo y a dónde llevar el foco
 ├── components/acceso/        Formularios y piezas de las pantallas de ingreso y registro
+├── components/inicio/        Saludo y "Lo que se viene" de /inicio
+├── components/marca/         Logo y teselas del mosaico "Sapucay" (SVG hechos a mano)
 ├── components/ui/            Componentes de shadcn/ui (adaptados: más grandes y legibles)
 └── app/
     ├── (acceso)/ingresar     /ingresar
     ├── (acceso)/registro     /registro
     └── inicio                /inicio (privada)
 ```
+
+## Diseño "Sapucay"
+
+La noche de peña correntina: violeta noche con los colores del chamamé (sol, coral, naranja, fucsia) sobre crema.
+El panel de marca es un mosaico de teselas: atardecer sobre el Paraná, el fuelle y la botonera del acordeón,
+la onda del sapucay (el grito del chamamé, del guaraní *sapukái*: «grito»), la guitarra y el río.
+
+Pensado para personas de 50 a 60 años:
+
+- Letra base de 18px, campos y botones de 60px de alto, etiquetas siempre visibles arriba del campo.
+- Contraste AAA (7:1 o más) en todos los textos, medido con WCAG 2. El amarillo `sol` nunca va como texto
+  sobre fondo claro.
+- Fuentes: **Atkinson Hyperlegible Next** (hecha para baja visión) y **Fraunces** para títulos.
+- Errores en castellano simple, al lado del campo y con un resumen arriba que lleva al campo a corregir.
+- Botón «Mostrar» con texto en la contraseña y aviso de MAYÚSCULAS activadas.
+- Foco grueso de dos colores (sol + noche) que se ve sobre fondo claro y oscuro.
+- Pocas animaciones, una sola vez y sin bloquear nada; con «reducir movimiento» quedan solo fundidos.
+
+Los colores están en `src/app/globals.css` (tokens de shadcn + colores de marca como `bg-noche`, `text-sol`).
 
 ## Cómo funciona el ingreso
 

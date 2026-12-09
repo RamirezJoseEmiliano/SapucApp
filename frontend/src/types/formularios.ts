@@ -10,4 +10,6 @@ export interface EstadoFormulario<Campo extends string> {
    * La clave es el name del input (por ejemplo "whatsappArea").
    */
   valores?: Record<string, string>;
+  /** Un camino alternativo para ofrecer junto al aviso (ej. "¿Nunca te registraste? Creá tu cuenta"). */
+  sugerencia?: { texto: string; href: string };
 }

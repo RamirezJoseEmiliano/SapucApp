@@ -1,6 +1,7 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
 import { RUTA_INGRESAR } from "@/lib/rutas";
 import { leerToken } from "@/lib/sesion";
@@ -12,8 +13,11 @@ import type { UsuarioPerfilDto } from "@/types/auth";
  * - Sin sesión → al login.
  * - Token inválido o usuario borrado → al login avisando que la sesión venció.
  * - La API no responde → null, para mostrar un mensaje amable con la opción de reintentar.
+ *
+ * cache() hace que, en una misma visita, varias partes de la página puedan pedir el usuario
+ * y la API se consulte una sola vez.
  */
-export async function obtenerUsuarioActual(): Promise<UsuarioPerfilDto | null> {
+export const obtenerUsuarioActual = cache(async (): Promise<UsuarioPerfilDto | null> => {
   const token = await leerToken();
   if (!token) redirect(RUTA_INGRESAR);
 
@@ -25,4 +29,4 @@ export async function obtenerUsuarioActual(): Promise<UsuarioPerfilDto | null> {
     redirect(`${RUTA_INGRESAR}?sesion=vencida`);
   }
   return null;
-}
+});

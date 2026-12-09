@@ -1,6 +1,6 @@
 "use client";
 
-import { Luggage, Store } from "lucide-react";
+import { Info, Luggage, Store } from "lucide-react";
 import { useActionState } from "react";
 
 import { registrarse } from "@/actions/auth";
@@ -34,16 +34,14 @@ const PRIMER_INPUT: Record<CampoRegistro, string> = {
 
 export function FormularioRegistro() {
   const [estado, accion, enviando] = useActionState(registrarse, ESTADO_INICIAL);
-  const { formRef, avisoRef, errores, aviso, alCambiar, alSalir, alEnviar } = useErroresFormulario(
-    estado,
-    validarCampoRegistro,
-    CAMPOS_REGISTRO,
-  );
+  const { formRef, avisoRef, errores, aviso, avisoDelServidor, alCambiar, alSalir, alEnviar } =
+    useErroresFormulario(estado, validarCampoRegistro, CAMPOS_REGISTRO);
   const valores = estado.valores ?? {};
 
-  const enlaces: EnlaceError[] = CAMPOS_REGISTRO.flatMap((campo) =>
-    errores[campo] ? [{ campo: PRIMER_INPUT[campo], texto: errores[campo] }] : [],
-  );
+  const enlaces: EnlaceError[] = CAMPOS_REGISTRO.flatMap((campo) => {
+    const texto = errores[campo];
+    return texto ? [{ campo: PRIMER_INPUT[campo], texto }] : [];
+  });
 
   return (
     <form
@@ -56,10 +54,15 @@ export function FormularioRegistro() {
         if (enviando) return evento.preventDefault();
         alEnviar(evento, "Faltan algunos datos o hay que corregirlos. Te los marcamos abajo.");
       }}
-      className="flex flex-col gap-10"
+      className="group/registro flex flex-col gap-10"
     >
       {aviso && (
-        <ResumenErrores ref={avisoRef} titulo="No pudimos crear tu cuenta" enlaces={enlaces}>
+        <ResumenErrores
+          ref={avisoRef}
+          titulo="No pudimos crear tu cuenta"
+          enlaces={enlaces}
+          sugerencia={avisoDelServidor ? estado.sugerencia : undefined}
+        >
           {aviso}
         </ResumenErrores>
       )}
@@ -80,6 +83,7 @@ export function FormularioRegistro() {
               descripcion: "Para buscar y reservar peñas, alojamientos, traslados y guías.",
               etiqueta: "Cuenta de turista",
               icono: <Luggage className="size-7" />,
+              colorIcono: "bg-sol",
             },
             {
               valor: "Prestador",
@@ -87,10 +91,13 @@ export function FormularioRegistro() {
               descripcion: "Para publicar tu peña, alojamiento, traslado o recorrido guiado.",
               etiqueta: "Cuenta de prestador",
               icono: <Store className="size-7" />,
+              colorIcono: "bg-coral",
             },
           ]}
         />
       </Paso>
+
+      <div aria-hidden className="separador-fuelle" />
 
       <Paso numero={2} titulo="Tus datos">
         <CampoTexto
@@ -124,15 +131,19 @@ export function FormularioRegistro() {
         />
       </Paso>
 
-      <Paso
-        numero={3}
-        titulo="Tu WhatsApp"
-        nota="(opcional)"
-        comoGrupo
-        describedBy="whatsapp-para-que"
-      >
-        <p id="whatsapp-para-que" className="-mt-2 text-base leading-normal text-foreground">
-          Sirve para que puedan escribirte cuando se confirma una reserva.
+      <div aria-hidden className="separador-fuelle" />
+
+      <Paso numero={3} titulo="Tu WhatsApp" nota="(opcional)" comoGrupo describedBy="whatsapp-para-que">
+        <p id="whatsapp-para-que" className="-mt-2 text-lg leading-normal text-foreground">
+          Sirve para que puedan escribirte por tus reservas.
+        </p>
+        {/* Solo aparece si eligió "Quiero ofrecer mis servicios" (CSS con :has, sin JavaScript). */}
+        <p className="hidden items-start gap-3 rounded-xl border-2 border-sol bg-nacar p-4 text-lg leading-normal text-foreground group-has-[#tipoCuenta-Prestador:checked]/registro:flex">
+          <Info aria-hidden className="mt-0.5 size-6 shrink-0" />
+          <span>
+            <strong>Te lo recomendamos:</strong> así los turistas te pueden escribir cuando confirmás
+            su reserva.
+          </span>
         </p>
         <CampoWhatsapp
           error={errores.whatsapp}

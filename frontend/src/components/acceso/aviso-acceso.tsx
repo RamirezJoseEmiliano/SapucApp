@@ -14,7 +14,10 @@ export function AvisoAcceso() {
 
   if (parametros.get("salida") === "1") {
     return (
-      <p role="status" className="aviso aviso-exito flex items-start gap-3 rounded-2xl p-4 text-lg">
+      <p
+        role="status"
+        className="mt-6 flex items-start gap-3 rounded-2xl border-2 border-exito/40 bg-exito-suave p-4 text-lg text-exito"
+      >
         <CircleCheck aria-hidden className="mt-0.5 size-6 shrink-0" />
         <span>
           <strong>Cerraste sesión.</strong> ¡Hasta pronto!
@@ -25,7 +28,10 @@ export function AvisoAcceso() {
 
   if (parametros.get("sesion") === "vencida") {
     return (
-      <p role="status" className="aviso aviso-info flex items-start gap-3 rounded-2xl p-4 text-lg">
+      <p
+        role="status"
+        className="mt-6 flex items-start gap-3 rounded-2xl border-2 border-sol bg-nacar p-4 text-lg text-foreground"
+      >
         <Info aria-hidden className="mt-0.5 size-6 shrink-0" />
         <span>
           <strong>Por seguridad cerramos tu sesión.</strong> Ingresá de nuevo para seguir.

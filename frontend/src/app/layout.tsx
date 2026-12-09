@@ -9,6 +9,9 @@ const fuenteTexto = Atkinson_Hyperlegible_Next({
   subsets: ["latin", "latin-ext"],
   variable: "--font-texto",
   display: "swap",
+  // Next todavía no tiene las medidas de esta fuente para ajustar la de respaldo: lo decimos explícito.
+  adjustFontFallback: false,
+  fallback: ["system-ui", "Segoe UI", "Arial", "sans-serif"],
 });
 
 // Títulos: Fraunces, una serif cálida. Cargamos sus ejes "SOFT" (bordes redondeados) y "WONK".

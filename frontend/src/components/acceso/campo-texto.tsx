@@ -12,14 +12,14 @@ interface CampoTextoProps extends Omit<ComponentProps<"input">, "id" | "name"> {
   /** Texto de ayuda o ejemplo, siempre visible debajo de la etiqueta. */
   ayuda?: ReactNode;
   error?: string;
-  /** Algo para mostrar pegado al campo (por ejemplo, el botón "Mostrar"). */
+  /** Un botón dentro de la caja del campo (por ejemplo, "Mostrar" en la contraseña). */
   extra?: ReactNode;
 }
 
 /**
  * Un campo completo: etiqueta arriba, ayuda, error (si hay) y el input.
- * El orden sigue el patrón de GOV.UK: el error queda entre la ayuda y el campo, a la vista.
- * Los lectores de pantalla leen la ayuda y el error al entrar al campo (aria-describedby).
+ * - El error va entre la ayuda y el campo, a la vista, y el campo se marca con una barra roja a la izquierda.
+ * - Los lectores de pantalla leen el error y la ayuda al entrar al campo (aria-describedby).
  */
 export function CampoTexto({
   nombre,
@@ -34,28 +34,44 @@ export function CampoTexto({
   const idError = error ? `${nombre}-error` : undefined;
   const describedBy = [idError, idAyuda].filter(Boolean).join(" ") || undefined;
 
+  const atributos = {
+    id: nombre,
+    name: nombre,
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": describedBy,
+    ...inputProps,
+  };
+
   return (
-    <div data-campo={nombre} data-error={error ? true : undefined} className="campo flex flex-col gap-2">
-      <label htmlFor={nombre} className="text-lg font-bold leading-snug text-foreground">
+    <div
+      data-campo={nombre}
+      className={cn("flex flex-col gap-2", error && "border-l-4 border-destructive pl-4")}
+    >
+      <label htmlFor={nombre} className="text-xl leading-snug font-bold text-foreground">
         {etiqueta}
       </label>
       {ayuda && (
-        <p id={idAyuda} className="text-base leading-normal text-muted-foreground">
+        <div id={idAyuda} className="text-lg leading-normal text-muted-foreground">
           {ayuda}
-        </p>
+        </div>
       )}
       {error && <MensajeError id={idError}>{error}</MensajeError>}
-      <div className="flex items-stretch gap-2">
-        <Input
-          id={nombre}
-          name={nombre}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
-          className={cn("min-w-0 flex-1", className)}
-          {...inputProps}
-        />
-        {extra}
-      </div>
+
+      {extra ? (
+        // Caja con el input y un botón adentro: el borde y el foco los pone la caja.
+        <div className="flex h-15 items-stretch rounded-xl border-2 border-input bg-card transition-[border-color] duration-150 has-[input:focus-visible]:border-noche has-[input:focus-visible]:foco has-[input[aria-invalid=true]]:border-destructive">
+          <input
+            {...atributos}
+            className={cn(
+              "min-w-0 flex-1 rounded-l-xl bg-transparent px-4 text-xl text-foreground outline-none focus-visible:shadow-none",
+              className,
+            )}
+          />
+          {extra}
+        </div>
+      ) : (
+        <Input {...atributos} className={className} />
+      )}
     </div>
   );
 }
