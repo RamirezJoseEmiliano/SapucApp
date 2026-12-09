@@ -132,6 +132,94 @@
   }
 }
 
+/*
+ * ============================================================
+ *  Panel de marca de /ingresar y /registro (en computadora)
+ * ============================================================
+ *  El panel ocupa el alto de la pantalla y queda fijo al bajar. Para que el mosaico y la definición
+ *  de "sapucay" entren SIEMPRE completos, aunque la pantalla sea baja:
+ *  1. Los espacios y la frase grande se achican un poco según el alto de la pantalla
+ *     (clamp(mínimo, valor según la pantalla, máximo); 1dvh = 1% del alto de la pantalla).
+ *  2. El mosaico ocupa el lugar que queda. Su caja es un "contenedor de tamaño": adentro,
+ *     1cqh = 1% de su alto y 1cqw = 1% de su ancho. El mosaico mide min(todo el alto libre, 3/4 del ancho):
+ *     si sobra lugar, las teselas son cuadradas (como siempre); si falta, las filas se achican y cada
+ *     dibujo se recorta un poco (los SVG usan preserveAspectRatio="slice").
+ *  3. La definición achica su letra junto con su tesela (con un mínimo, para que se siga leyendo).
+ *  4. En pantallas bajísimas (36rem = 576px de alto o menos) ya no se puede achicar más sin que cueste
+ *     leer: el panel deja de estar fijo, mide lo que necesita y se ve completo bajando la página.
+ */
+@media (min-width: 64rem) {
+  .panel-marca {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .panel-marca-logo {
+    padding-top: clamp(1.25rem, 5.3dvh, 3rem);
+  }
+  .panel-marca-textos {
+    padding-top: clamp(1rem, 5.3dvh, 3rem);
+  }
+  .panel-marca-frase {
+    font-size: clamp(2.25rem, min(6.25dvh, 5.1vw), 3.5rem);
+  }
+  .panel-marca-bajada {
+    margin-top: clamp(0.75rem, 2.2dvh, 1.25rem);
+  }
+  .panel-marca-mosaico {
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end; /* el mosaico apoyado abajo, como siempre */
+  }
+  .panel-marca-mosaico .mosaico {
+    height: min(100cqh, 75cqw);
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+  .panel-marca-mosaico .mosaico > svg {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}
+
+@media (min-width: 64rem) and (max-height: 36rem) {
+  .panel-marca {
+    position: static;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .panel-marca-mosaico {
+    flex: 1 0 auto;
+    container-type: normal;
+  }
+  .panel-marca-mosaico .mosaico {
+    height: auto;
+    grid-template-rows: none;
+  }
+  .panel-marca-mosaico .mosaico > svg {
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+/* La tesela con la definición de "sapucay": su letra se achica si la tesela se achica. */
+.definicion-sapucay {
+  container-type: size;
+}
+.definicion-sapucay-palabra {
+  font-size: clamp(1.125rem, 21cqh, 1.75rem);
+}
+.definicion-sapucay-texto {
+  margin-top: clamp(0.25rem, 5cqh, 0.5rem);
+  font-size: clamp(1rem, 13.5cqh, 1.125rem); /* nunca menos de 16px */
+}
+
 /* Separador con forma de fuelle de acordeón (zigzag), entre los pasos del registro. */
 .separador-fuelle {
   height: 12px;

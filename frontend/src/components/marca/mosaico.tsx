@@ -25,10 +25,10 @@ export function Mosaico({ className }: { className?: string }) {
       <TeselaSapucay className="lg:col-start-4 lg:row-start-1" />
       <TeselaGuitarra className="lg:col-start-4 lg:row-start-3" />
 
-      {/* Solo en computadora */}
-      <div className="hidden bg-nacar px-6 text-noche lg:col-span-2 lg:col-start-1 lg:row-start-3 lg:flex lg:flex-col lg:justify-center">
-        <p className="font-display text-[1.75rem] leading-none font-bold">sapucay</p>
-        <p className="mt-2 text-lg leading-snug">
+      {/* Solo en computadora. El tamaño de la letra acompaña al alto de la tesela (ver globals.css). */}
+      <div className="definicion-sapucay hidden bg-nacar px-6 text-noche lg:col-span-2 lg:col-start-1 lg:row-start-3 lg:flex lg:flex-col lg:justify-center">
+        <p className="definicion-sapucay-palabra font-display leading-none font-bold">sapucay</p>
+        <p className="definicion-sapucay-texto leading-snug">
           Del guaraní <span className="font-bold">sapukái</span>: «grito». El grito del chamamé.
         </p>
       </div>
