@@ -144,15 +144,13 @@ namespace SapucApp.Api
             // Crea los roles y el admin si no existen.
             await DbInitializer.SeedAsync(app);
 
-            if (app.Environment.IsDevelopment())
+            // Swagger siempre visible (también en el deploy), para poder probar la API.
+            app.MapOpenApi();
+            // Swagger UI en /swagger, leyendo el documento que genera MapOpenApi.
+            app.UseSwaggerUI(options =>
             {
-                app.MapOpenApi();
-                // Swagger UI en /swagger, leyendo el documento que genera MapOpenApi.
-                app.UseSwaggerUI(options =>
-                {
-                    options.SwaggerEndpoint("/openapi/v1.json", "SapucApp API v1");
-                });
-            }
+                options.SwaggerEndpoint("/openapi/v1.json", "SapucApp API v1");
+            });
 
             app.UseHttpsRedirection();
             app.UseCors("Frontend");      // antes de autenticación
