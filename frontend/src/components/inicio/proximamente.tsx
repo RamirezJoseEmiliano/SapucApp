@@ -6,7 +6,6 @@ import {
   Map,
   MessageCircle,
   Music,
-  Store,
   UserCog,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -31,8 +30,8 @@ const PROXIMAMENTE: Record<RolUsuario, Item[]> = {
     { icono: <Bus aria-hidden className={ICONO} />, texto: "Traslados" },
     { icono: <Map aria-hidden className={ICONO} />, texto: "Guías" },
   ],
+  // "Publicar tus servicios" ya está listo: ahora es un botón en el saludo.
   Prestador: [
-    { icono: <Store aria-hidden className={ICONO} />, texto: "Publicar tus servicios" },
     { icono: <CalendarCheck aria-hidden className={ICONO} />, texto: "Confirmar reservas" },
     { icono: <MessageCircle aria-hidden className={ICONO} />, texto: "Hablar por WhatsApp" },
   ],
