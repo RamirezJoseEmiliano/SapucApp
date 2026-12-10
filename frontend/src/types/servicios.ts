@@ -43,6 +43,38 @@ export interface ServicioDto {
   nombrePrestador: string;
 }
 
+/**
+ * Los enums de C# viajan como NÚMERO en las solicitudes (la API no usa JsonStringEnumConverter):
+ * 1 = Alojamiento, 2 = Pena, 3 = Traslado, 4 = Guia.
+ */
+export const NUMERO_DE_CATEGORIA: Record<CategoriaServicio, 1 | 2 | 3 | 4> = {
+  Alojamiento: 1,
+  Pena: 2,
+  Traslado: 3,
+  Guia: 4,
+};
+
+/** Un día que carga el prestador al publicar. */
+export interface DisponibilidadNuevaDto {
+  /** "AAAA-MM-DD". La API no acepta fechas pasadas ni repetidas. */
+  fecha: string;
+  cupoTotal: number;
+}
+
+/** POST /api/servicios (CrearServicioDto): lo que manda el prestador. Queda "Pendiente" hasta que lo aprueben. */
+export interface CrearServicioDto {
+  titulo: string;
+  descripcion: string;
+  categoria: 1 | 2 | 3 | 4;
+  precio: number;
+  /** Hasta 10 URLs http(s) de hasta 500 caracteres. */
+  fotos: string[];
+  zona: string;
+  latitud: number;
+  longitud: number;
+  disponibilidades: DisponibilidadNuevaDto[];
+}
+
 /** Filtros del catálogo. Todos son opcionales y se pueden combinar (igual que en la API). */
 export interface FiltrosCatalogo {
   categoria?: CategoriaServicio;

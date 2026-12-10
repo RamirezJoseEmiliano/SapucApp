@@ -2,14 +2,17 @@ import "server-only";
 
 import { localidadDe } from "@/lib/catalogo";
 import { catalogoDeEjemplo, detalleDeEjemplo } from "@/mocks/servicios";
-import type { ResultadoApi } from "@/services/api";
-import type { FiltrosCatalogo, ServicioDto } from "@/types/servicios";
+import { llamarApi, type ResultadoApi } from "@/services/api";
+import type { CrearServicioDto, FiltrosCatalogo, ServicioDto } from "@/types/servicios";
 
-// Llamadas a la API de servicios (ServiciosController).
-// Esos endpoints TODAVÍA NO EXISTEN en el backend: por ahora contestamos con los datos de ejemplo
-// de src/mocks, con la misma forma (ResultadoApi) que devuelve llamarApi.
-// Para conectar la API: cambiar el cuerpo de cada función por la línea "Con la API" que tiene arriba
-// (e importar llamarApi de "@/services/api" y consultaDeFiltros de "@/lib/catalogo"). Las páginas no cambian.
+// Llamadas a la API de servicios (ServiciosController, en la rama backend desde el PR #16).
+//
+// - Publicar y "Mis servicios" ya van contra la API real.
+// - El catálogo (listarServicios, obtenerServicio) todavía contesta con los datos de ejemplo de src/mocks,
+//   porque se armó cuando los endpoints no existían. Para pasarlo a la API: cambiar el cuerpo de cada función
+//   por la línea "Con la API" que tiene arriba (e importar consultaDeFiltros de "@/lib/catalogo").
+
+// ---------- Catálogo público (todavía con datos de ejemplo) ----------
 
 /** GET /api/servicios?categoria=...&zona=...&fecha=... → servicios aprobados y activos, por título. */
 export async function listarServicios(filtros: FiltrosCatalogo): Promise<ResultadoApi<ServicioDto[]>> {
@@ -37,4 +40,19 @@ export async function listarZonas(): Promise<string[]> {
 
   const localidades = new Set(resultado.datos.map((servicio) => localidadDe(servicio.zona)));
   return [...localidades].sort((a, b) => a.localeCompare(b, "es"));
+}
+
+// ---------- Prestador (API real) ----------
+
+/**
+ * POST /api/servicios 🔒 Prestador → el servicio creado, con estadoModeracion "Pendiente".
+ * Errores posibles: 400 (algún dato no pasó la validación), 401 (token vencido), 403 (no es prestador).
+ */
+export function crearServicio(token: string, servicio: CrearServicioDto) {
+  return llamarApi<ServicioDto>("/api/servicios", { metodo: "POST", cuerpo: servicio, token });
+}
+
+/** GET /api/servicios/mios 🔒 Prestador → todos sus servicios, en cualquier estado, del más nuevo al más viejo. */
+export function listarMisServicios(token: string) {
+  return llamarApi<ServicioDto[]>("/api/servicios/mios", { token });
 }

@@ -5,9 +5,15 @@ export const RUTA_REGISTRO = "/registro";
 export const RUTA_INICIO = "/inicio";
 /** Catálogo de servicios. Es público: se puede mirar sin cuenta (como GET /api/servicios). */
 export const RUTA_SERVICIOS = "/servicios";
+/** Los servicios del prestador logueado y el formulario para publicar uno nuevo. */
+export const RUTA_MIS_SERVICIOS = "/mis-servicios";
+export const RUTA_PUBLICAR_SERVICIO = "/mis-servicios/publicar";
 
-/** Páginas que necesitan sesión. Cuando haya más (mis reservas, mis servicios...), se agregan acá. */
-const RUTAS_PROTEGIDAS = [RUTA_INICIO];
+/**
+ * Páginas que necesitan sesión (también todo lo que cuelga de ellas: /mis-servicios/publicar).
+ * Cuando haya más (mis reservas...), se agregan acá.
+ */
+const RUTAS_PROTEGIDAS = [RUTA_INICIO, RUTA_MIS_SERVICIOS];
 
 /** Páginas para entrar o crear cuenta: si ya hay sesión, no tiene sentido mostrarlas. */
 const RUTAS_DE_ACCESO = [RUTA_INGRESAR, RUTA_REGISTRO];

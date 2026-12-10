@@ -12,13 +12,15 @@ interface DatosCategoria {
   /** Para el filtro: "Peñas". */
   plural: string;
   icono: LucideIcon;
+  /** Color del cuadradito del ícono (clase de Tailwind). El ícono va en noche: contraste de 5:1 o más. */
+  colorIcono: string;
 }
 
 export const CATEGORIAS: Record<CategoriaServicio, DatosCategoria> = {
-  Pena: { nombre: "Peña", plural: "Peñas", icono: Music },
-  Alojamiento: { nombre: "Alojamiento", plural: "Alojamientos", icono: BedDouble },
-  Traslado: { nombre: "Traslado", plural: "Traslados", icono: Bus },
-  Guia: { nombre: "Guía", plural: "Guías", icono: MapIcon },
+  Pena: { nombre: "Peña", plural: "Peñas", icono: Music, colorIcono: "bg-coral" },
+  Alojamiento: { nombre: "Alojamiento", plural: "Alojamientos", icono: BedDouble, colorIcono: "bg-lavanda" },
+  Traslado: { nombre: "Traslado", plural: "Traslados", icono: Bus, colorIcono: "bg-naranja" },
+  Guia: { nombre: "Guía", plural: "Guías", icono: MapIcon, colorIcono: "bg-sol" },
 };
 
 /** En este orden aparecen en el filtro. */
