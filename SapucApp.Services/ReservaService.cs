@@ -188,24 +188,23 @@ public class ReservaService
             .Include(r => r.Servicio)
                 .ThenInclude(s => s.Prestador);
 
-    // El link de WhatsApp apunta a la otra persona:
-    // - el prestador ve el WhatsApp del turista (para coordinar);
-    // - el turista ve el del prestador, pero solo cuando la reserva está confirmada.
+    // El link de WhatsApp apunta a la otra persona y solo aparece cuando la reserva está CONFIRMADA:
+    // - el prestador ve el WhatsApp del turista;
+    // - el turista ve el del prestador.
+    // Mientras está Pendiente o Rechazada, ninguno de los dos ve el contacto.
     private static ReservaResponseDto Mapear(Reserva r, bool paraPrestador)
     {
         string? whatsappUrl = null;
 
-        if (paraPrestador)
+        if (r.Estado == EstadoReserva.Confirmada)
         {
-            whatsappUrl = ArmarLinkWhatsapp(r.Turista.TelefonoWhatsapp,
-                $"Hola {r.Turista.Nombre}, te escribo por tu reserva de \"{r.Servicio.Titulo}\" " +
-                $"para el {r.Fecha:dd/MM/yyyy} ({r.CantidadLugares} lugar/es) en SapucApp.");
-        }
-        else if (r.Estado == EstadoReserva.Confirmada)
-        {
-            whatsappUrl = ArmarLinkWhatsapp(r.Servicio.Prestador.TelefonoWhatsapp,
-                $"Hola, soy {r.Turista.Nombre}. Tengo una reserva confirmada de \"{r.Servicio.Titulo}\" " +
-                $"para el {r.Fecha:dd/MM/yyyy} en SapucApp.");
+            whatsappUrl = paraPrestador
+                ? ArmarLinkWhatsapp(r.Turista.TelefonoWhatsapp,
+                    $"Hola {r.Turista.Nombre}, te escribo por tu reserva de \"{r.Servicio.Titulo}\" " +
+                    $"para el {r.Fecha:dd/MM/yyyy} ({r.CantidadLugares} lugar/es) en SapucApp.")
+                : ArmarLinkWhatsapp(r.Servicio.Prestador.TelefonoWhatsapp,
+                    $"Hola, soy {r.Turista.Nombre}. Tengo una reserva confirmada de \"{r.Servicio.Titulo}\" " +
+                    $"para el {r.Fecha:dd/MM/yyyy} en SapucApp.");
         }
 
         return new ReservaResponseDto
