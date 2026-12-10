@@ -1,4 +1,4 @@
-import { CircleCheck, Luggage, ShieldCheck, Store, WifiOff } from "lucide-react";
+import { ClipboardList, CircleCheck, Luggage, Plus, ShieldCheck, Store, WifiOff } from "lucide-react";
 import Link from "next/link";
 
 import {
@@ -10,7 +10,7 @@ import {
   TeselaSol,
 } from "@/components/marca/teselas";
 import { buttonVariants } from "@/components/ui/button";
-import { RUTA_INICIO } from "@/lib/rutas";
+import { RUTA_INICIO, RUTA_MIS_SERVICIOS, RUTA_PUBLICAR_SERVICIO } from "@/lib/rutas";
 import { obtenerUsuarioActual } from "@/lib/usuario-actual";
 import { cn } from "@/lib/utils";
 import { formatearWhatsapp } from "@/lib/validaciones";
@@ -30,7 +30,7 @@ const CUENTA: Record<RolUsuario, { nombre: string; icono: React.ReactNode; texto
     nombre: "Cuenta de prestador",
     icono: <Store aria-hidden className="size-5" />,
     texto:
-      "Este es tu lugar en SapucApp. Muy pronto vas a poder publicar lo que ofrecés y recibir reservas.",
+      "Este es tu lugar en SapucApp. Ya podés publicar lo que ofrecés; muy pronto, también recibir reservas.",
   },
   Administrador: {
     nombre: "Cuenta de administrador",
@@ -121,6 +121,28 @@ export async function Saludo({ searchParams }: { searchParams: Promise<Record<st
               </>
             )}
           </dl>
+
+          {usuario.rol === "Prestador" && (
+            <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+              <Link
+                href={RUTA_PUBLICAR_SERVICIO}
+                className={cn(buttonVariants({ size: "xl" }), "bg-sol text-noche hover:bg-durazno")}
+              >
+                <Plus aria-hidden />
+                Publicar un servicio
+              </Link>
+              <Link
+                href={RUTA_MIS_SERVICIOS}
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "xl" }),
+                  "border-nacar bg-transparent text-nacar hover:bg-ciruela",
+                )}
+              >
+                <ClipboardList aria-hidden />
+                Mis servicios
+              </Link>
+            </div>
+          )}
         </div>
       </section>
     </>

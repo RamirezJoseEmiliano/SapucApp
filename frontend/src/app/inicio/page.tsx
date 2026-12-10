@@ -1,13 +1,9 @@
-import { LogOut } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { salir } from "@/actions/auth";
+import { EncabezadoCuenta } from "@/components/cuenta/encabezado-cuenta";
 import { Proximamente, ProximamenteCargando } from "@/components/inicio/proximamente";
 import { Saludo, SaludoCargando } from "@/components/inicio/saludo";
-import { Logo } from "@/components/marca/logo";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Inicio" };
 
@@ -16,22 +12,7 @@ export const metadata: Metadata = { title: "Inicio" };
 export default function PaginaInicio({ searchParams }: PageProps<"/inicio">) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="border-b-2 border-border">
-        {/* flex-wrap: en pantallas muy angostas el botón baja a otra línea en vez de salirse de la pantalla. */}
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-4 sm:px-8">
-          <Logo tono="claro" compacto />
-          {/* Un <form> con la Server Action: funciona aunque el JavaScript no haya cargado. */}
-          <form action={salir}>
-            <button
-              type="submit"
-              className={cn(buttonVariants({ variant: "outline", size: "lg" }), "max-sm:px-3")}
-            >
-              <LogOut aria-hidden className="max-sm:hidden" />
-              Cerrar sesión
-            </button>
-          </form>
-        </div>
-      </header>
+      <EncabezadoCuenta />
 
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-8 lg:py-10">
         {/* Título principal fijo (para lectores de pantalla): está aunque los datos todavía estén cargando. */}

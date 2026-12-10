@@ -4,9 +4,11 @@ import { cache } from "react";
 
 import { consultaDeFiltros } from "@/lib/catalogo";
 import { llamarApi, type ResultadoApi } from "@/services/api";
-import type { FiltrosCatalogo, ServicioDto } from "@/types/servicios";
+import type { CrearServicioDto, FiltrosCatalogo, ServicioDto } from "@/types/servicios";
 
-// Llamadas a la API de servicios (ServiciosController). El catálogo es público: no manda token.
+// Llamadas a la API de servicios (ServiciosController). Todas van contra la API real.
+
+// ---------- Catálogo público (sin token) ----------
 //
 // cache() de React guarda la respuesta SOLO mientras se arma una página: si dos partes piden lo mismo
 // (los filtros y la lista piden el catálogo sin filtros; el título de la pestaña y el detalle piden el mismo
@@ -32,3 +34,18 @@ export function listarServicios(filtros: FiltrosCatalogo): Promise<ResultadoApi<
 export const obtenerServicio = cache(
   (id: number): Promise<ResultadoApi<ServicioDto>> => llamarApi<ServicioDto>(`/api/servicios/${id}`),
 );
+
+// ---------- Prestador (con token) ----------
+
+/**
+ * POST /api/servicios 🔒 Prestador → el servicio creado, con estadoModeracion "Pendiente".
+ * Errores posibles: 400 (algún dato no pasó la validación), 401 (token vencido), 403 (no es prestador).
+ */
+export function crearServicio(token: string, servicio: CrearServicioDto) {
+  return llamarApi<ServicioDto>("/api/servicios", { metodo: "POST", cuerpo: servicio, token });
+}
+
+/** GET /api/servicios/mios 🔒 Prestador → todos sus servicios, en cualquier estado, del más nuevo al más viejo. */
+export function listarMisServicios(token: string) {
+  return llamarApi<ServicioDto[]>("/api/servicios/mios", { token });
+}
