@@ -45,6 +45,26 @@ export function formatearFecha(fecha: string, { conAnio = false } = {}): string 
 }
 
 /**
+ * Como formatearFecha, pero el año se agrega solo si no es el de hoy:
+ * "sábado 19 de diciembre" (este año) · "sábado 9 de enero de 2027" (el que viene).
+ */
+export function formatearDia(fecha: string, hoy: string): string {
+  return formatearFecha(fecha, { conAnio: fecha.slice(0, 4) !== hoy.slice(0, 4) });
+}
+
+const FORMATO_MES = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric", timeZone: "UTC" });
+
+/** "2027-01-15" → "Enero de 2027". Sirve para agrupar las fechas por mes. */
+export function formatearMes(fecha: string): string {
+  return conMayuscula(FORMATO_MES.format(aFechaUtc(fecha)));
+}
+
+/** "sábado 9 de enero" → "Sábado 9 de enero", para cuando la fecha empieza una línea o una opción. */
+export function conMayuscula(texto: string): string {
+  return texto.charAt(0).toLocaleUpperCase("es-AR") + texto.slice(1);
+}
+
+/**
  * La fecha de hoy en la Argentina, como "AAAA-MM-DD" (el servidor puede estar en otra zona horaria).
  * El formato "en-CA" de Intl escribe justo así: año-mes-día.
  * Ojo: lee el reloj, así que solo se puede usar en partes de la página que se arman en cada visita.

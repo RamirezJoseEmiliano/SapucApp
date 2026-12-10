@@ -1,12 +1,13 @@
 import { esCategoria } from "@/lib/categorias";
 import { esFechaValida } from "@/lib/fechas";
 import { RUTA_SERVICIOS } from "@/lib/rutas";
-import type { FiltrosCatalogo } from "@/types/servicios";
+import type { DisponibilidadDto, FiltrosCatalogo, ServicioDto } from "@/types/servicios";
 
 // Los filtros del catálogo viven en la URL: /servicios?categoria=Pena&zona=Goya&fecha=2027-01-15
 // Así se pueden compartir, el botón "atrás" del navegador funciona y la página no necesita JavaScript.
 
-type ParametrosUrl = Record<string, string | string[] | undefined>;
+/** Lo que Next le pasa a una página en searchParams: /servicios?zona=Goya → { zona: "Goya" }. */
+export type ParametrosUrl = Record<string, string | string[] | undefined>;
 
 /** Si un parámetro viene repetido (?zona=a&zona=b), usamos el primero. */
 function primero(valor: string | string[] | undefined): string {
@@ -57,10 +58,64 @@ export function urlServicio(id: number, filtros: FiltrosCatalogo = {}): string {
 }
 
 /**
+ * El número de servicio de la dirección: /servicios/3 → 3. Si no es un entero positivo ("abc", "0", "-1"), null.
+ * Hasta 9 cifras: la API guarda el id como int (hasta 2.147.483.647), así nunca nos pasamos.
+ */
+export function leerIdServicio(texto: string): number | null {
+  return /^[1-9]\d{0,8}$/.test(texto) ? Number(texto) : null;
+}
+
+/**
  * Las zonas las escribe cada prestador como "Localidad - Lugar" ("Corrientes Capital - Costanera").
  * En el filtro ofrecemos la localidad ("Corrientes Capital"): la API busca las zonas que CONTIENEN
  * ese texto, así que encuentra todos los lugares de esa localidad.
  */
 export function localidadDe(zona: string): string {
   return zona.split(/\s+[-–]\s+/)[0].trim();
+}
+
+/**
+ * Los días de hoy en adelante, ordenados. La API manda también los que ya pasaron, pero esos no sirven
+ * para ir. Las fechas "AAAA-MM-DD" se pueden comparar como texto: "2027-01-09" < "2027-01-15".
+ */
+export function fechasDesde(disponibilidades: DisponibilidadDto[], hoy: string): DisponibilidadDto[] {
+  return disponibilidades
+    .filter((disponibilidad) => disponibilidad.fecha >= hoy)
+    .sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+
+/** "Quedan 18 de 20 lugares" · "Queda 1 de 20 lugares" · "Completo". */
+export function textoLugares(libres: number, total: number): string {
+  if (libres <= 0) return "Completo";
+  return `${libres === 1 ? "Queda 1" : `Quedan ${libres}`} de ${total} ${total === 1 ? "lugar" : "lugares"}`;
+}
+
+export interface OpcionesFiltros {
+  /** Localidades que tienen servicios publicados, de la A a la Z. */
+  zonas: string[];
+  /** Días (de hoy en adelante) en que algún servicio tiene fecha cargada, en orden. */
+  fechas: string[];
+}
+
+/**
+ * Qué ofrecer en los filtros de zona y de fecha. Sale del catálogo completo (sin filtros):
+ * así nunca ofrecemos una zona o un día en los que no hay nada.
+ */
+export function opcionesDeFiltros(servicios: ServicioDto[], hoy: string): OpcionesFiltros {
+  // La clave va en minúsculas para que "Goya" y "goya" no aparezcan dos veces.
+  const zonas = new Map<string, string>();
+  const fechas = new Set<string>();
+
+  for (const servicio of servicios) {
+    const localidad = localidadDe(servicio.zona);
+    const clave = localidad.toLocaleLowerCase("es-AR");
+    if (localidad && !zonas.has(clave)) zonas.set(clave, localidad);
+
+    for (const { fecha } of fechasDesde(servicio.disponibilidades, hoy)) fechas.add(fecha);
+  }
+
+  return {
+    zonas: [...zonas.values()].sort((a, b) => a.localeCompare(b, "es")),
+    fechas: [...fechas].sort(),
+  };
 }

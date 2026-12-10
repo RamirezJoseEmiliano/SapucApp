@@ -1,40 +1,34 @@
 import "server-only";
 
-import { localidadDe } from "@/lib/catalogo";
-import { catalogoDeEjemplo, detalleDeEjemplo } from "@/mocks/servicios";
-import type { ResultadoApi } from "@/services/api";
+import { cache } from "react";
+
+import { consultaDeFiltros } from "@/lib/catalogo";
+import { llamarApi, type ResultadoApi } from "@/services/api";
 import type { FiltrosCatalogo, ServicioDto } from "@/types/servicios";
 
-// Llamadas a la API de servicios (ServiciosController).
-// Esos endpoints TODAVÍA NO EXISTEN en el backend: por ahora contestamos con los datos de ejemplo
-// de src/mocks, con la misma forma (ResultadoApi) que devuelve llamarApi.
-// Para conectar la API: cambiar el cuerpo de cada función por la línea "Con la API" que tiene arriba
-// (e importar llamarApi de "@/services/api" y consultaDeFiltros de "@/lib/catalogo"). Las páginas no cambian.
+// Llamadas a la API de servicios (ServiciosController). El catálogo es público: no manda token.
+//
+// cache() de React guarda la respuesta SOLO mientras se arma una página: si dos partes piden lo mismo
+// (los filtros y la lista piden el catálogo sin filtros; el título de la pestaña y el detalle piden el mismo
+// servicio), la API se consulta una sola vez. En la visita siguiente se pregunta de nuevo, así los lugares
+// libres están siempre al día. (fetch no lo hace solo: llamarApi le pone un tiempo máximo y eso lo desactiva.)
 
-/** GET /api/servicios?categoria=...&zona=...&fecha=... → servicios aprobados y activos, por título. */
-export async function listarServicios(filtros: FiltrosCatalogo): Promise<ResultadoApi<ServicioDto[]>> {
-  // Con la API: return llamarApi<ServicioDto[]>("/api/servicios" + consultaDeFiltros(filtros));
-  return { ok: true, datos: catalogoDeEjemplo(filtros) };
-}
+/** cache() compara los argumentos con ===: por eso la clave es el texto de la consulta y no el objeto. */
+const pedirCatalogo = cache((consulta: string) => llamarApi<ServicioDto[]>(`/api/servicios${consulta}`));
 
-/** GET /api/servicios/{id}. Si no existe o no está publicado, la API responde 404. */
-export async function obtenerServicio(id: number): Promise<ResultadoApi<ServicioDto>> {
-  // Con la API: return llamarApi<ServicioDto>(`/api/servicios/${id}`);
-  const servicio = detalleDeEjemplo(id);
-  if (!servicio) {
-    return { ok: false, error: { status: 404, mensaje: "El servicio no existe.", errores: [] } };
-  }
-  return { ok: true, datos: servicio };
+/**
+ * GET /api/servicios?categoria=...&zona=...&fecha=... → servicios aprobados y activos, ordenados por título.
+ * Con fecha, vienen solo los que tienen ese día cargado (aunque esté completo), con los lugares libres
+ * de ese día en fechaCupos y cuposDisponibles.
+ */
+export function listarServicios(filtros: FiltrosCatalogo): Promise<ResultadoApi<ServicioDto[]>> {
+  return pedirCatalogo(consultaDeFiltros(filtros));
 }
 
 /**
- * Las localidades que tienen servicios publicados, de la A a la Z, para el filtro de zona.
- * Salen del catálogo mismo: así nunca ofrecemos una zona donde no hay nada.
+ * GET /api/servicios/{id}. Cada día de disponibilidades trae sus lugares libres.
+ * Si no existe, o no está aprobado y publicado, la API responde 404.
  */
-export async function listarZonas(): Promise<string[]> {
-  const resultado = await listarServicios({});
-  if (!resultado.ok) return [];
-
-  const localidades = new Set(resultado.datos.map((servicio) => localidadDe(servicio.zona)));
-  return [...localidades].sort((a, b) => a.localeCompare(b, "es"));
-}
+export const obtenerServicio = cache(
+  (id: number): Promise<ResultadoApi<ServicioDto>> => llamarApi<ServicioDto>(`/api/servicios/${id}`),
+);
