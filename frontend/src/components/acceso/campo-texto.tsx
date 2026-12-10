@@ -6,8 +6,14 @@ import { cn } from "@/lib/utils";
 import { MensajeError } from "./mensaje-error";
 
 interface CampoTextoProps extends Omit<ComponentProps<"input">, "id" | "name"> {
-  /** Se usa como id y como name del input (lo que recibe la Server Action). */
+  /** Es el name del input (lo que recibe la Server Action) y, si no se pasa `id`, también su id. */
   nombre: string;
+  /**
+   * id del input. En formularios nuevos conviene pasar uno de useId(): Next deja en la página (escondidas)
+   * las pantallas que se visitaron hace poco, y si dos tienen un campo con el mismo id, la etiqueta
+   * puede quedar unida al campo equivocado.
+   */
+  id?: string;
   etiqueta: ReactNode;
   /** Texto de ayuda o ejemplo, siempre visible debajo de la etiqueta. */
   ayuda?: ReactNode;
@@ -23,6 +29,7 @@ interface CampoTextoProps extends Omit<ComponentProps<"input">, "id" | "name"> {
  */
 export function CampoTexto({
   nombre,
+  id: idPropio,
   etiqueta,
   ayuda,
   error,
@@ -30,12 +37,13 @@ export function CampoTexto({
   className,
   ...inputProps
 }: CampoTextoProps) {
-  const idAyuda = ayuda ? `${nombre}-ayuda` : undefined;
-  const idError = error ? `${nombre}-error` : undefined;
+  const id = idPropio ?? nombre;
+  const idAyuda = ayuda ? `${id}-ayuda` : undefined;
+  const idError = error ? `${id}-error` : undefined;
   const describedBy = [idError, idAyuda].filter(Boolean).join(" ") || undefined;
 
   const atributos = {
-    id: nombre,
+    id,
     name: nombre,
     "aria-invalid": error ? true : undefined,
     "aria-describedby": describedBy,
@@ -47,7 +55,7 @@ export function CampoTexto({
       data-campo={nombre}
       className={cn("flex flex-col gap-2", error && "border-l-4 border-destructive pl-4")}
     >
-      <label htmlFor={nombre} className="text-xl leading-snug font-bold text-foreground">
+      <label htmlFor={id} className="text-xl leading-snug font-bold text-foreground">
         {etiqueta}
       </label>
       {ayuda && (

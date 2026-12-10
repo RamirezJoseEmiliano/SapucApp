@@ -1,7 +1,14 @@
 "use client";
 
 import { Check, Circle, Eye, EyeOff } from "lucide-react";
-import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -10,6 +17,10 @@ import { CampoTexto } from "./campo-texto";
 interface CampoContrasenaProps
   extends Omit<ComponentProps<typeof CampoTexto>, "type" | "extra" | "nombre" | "ayuda"> {
   autoComplete: "current-password" | "new-password";
+  /** name del input. Por defecto "password"; se cambia si el formulario tiene dos (ej. "repetir"). */
+  nombre?: string;
+  /** Texto de ayuda fijo, arriba del requisito de largo y del aviso de mayúsculas. */
+  ayuda?: ReactNode;
   /** Si se indica, muestra en vivo si ya alcanza el mínimo de caracteres (para el registro). */
   minimo?: number;
 }
@@ -20,7 +31,14 @@ interface CampoContrasenaProps
  * - aviso cuando están activadas las mayúsculas;
  * - en el registro, el requisito de largo que se tilda solo al cumplirse.
  */
-export function CampoContrasena({ autoComplete, minimo, ...props }: CampoContrasenaProps) {
+export function CampoContrasena({
+  autoComplete,
+  nombre = "password",
+  id,
+  ayuda: ayudaFija,
+  minimo,
+  ...props
+}: CampoContrasenaProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [visible, setVisible] = useState(false);
   const [mayusculas, setMayusculas] = useState(false);
@@ -41,8 +59,9 @@ export function CampoContrasena({ autoComplete, minimo, ...props }: CampoContras
   const cumpleMinimo = minimo !== undefined && largo >= minimo;
 
   const ayuda =
-    minimo !== undefined || mayusculas ? (
+    ayudaFija !== undefined || minimo !== undefined || mayusculas ? (
       <>
+        {ayudaFija !== undefined && <span className="block">{ayudaFija}</span>}
         {minimo !== undefined && (
           <span
             className={cn(
@@ -73,7 +92,8 @@ export function CampoContrasena({ autoComplete, minimo, ...props }: CampoContras
       <CampoTexto
         {...props}
         ref={inputRef}
-        nombre="password"
+        nombre={nombre}
+        id={id}
         type={visible ? "text" : "password"}
         autoComplete={autoComplete}
         autoCapitalize="none"
@@ -87,7 +107,7 @@ export function CampoContrasena({ autoComplete, minimo, ...props }: CampoContras
           <button
             type="button"
             onClick={() => setVisible((v) => !v)}
-            aria-controls="password"
+            aria-controls={id ?? nombre}
             className="m-1.5 inline-flex shrink-0 items-center gap-2 rounded-lg bg-secondary px-3.5 text-lg font-bold text-noche transition-[background-color,transform] duration-150 hover:bg-[#ffdcc0] active:scale-[0.97]"
           >
             {visible ? <EyeOff aria-hidden className="size-6" /> : <Eye aria-hidden className="size-6" />}

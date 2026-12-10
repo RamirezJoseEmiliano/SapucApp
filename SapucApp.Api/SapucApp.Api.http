@@ -118,3 +118,39 @@ Authorization: Bearer {{login.response.body.$.token}}
 
 ### 12. Mi perfil sin token (esperado: 401 Unauthorized)
 GET {{SapucApp.Api_HostAddress}}/api/users/me
+
+### 13. Olvidé mi contraseña (esperado: 200 OK) - el mail con el link aparece en la consola de la API
+POST {{SapucApp.Api_HostAddress}}/api/auth/olvide-contrasena
+Content-Type: application/json
+
+{
+  "email": "turista@example.test"
+}
+
+### 14. Olvidé mi contraseña con un email sin cuenta (esperado: 200 OK, el mismo mensaje que la 13)
+POST {{SapucApp.Api_HostAddress}}/api/auth/olvide-contrasena
+Content-Type: application/json
+
+{
+  "email": "nadie@example.test"
+}
+
+### 15. Crear la contraseña nueva (esperado: 200 OK) - pegá el token del link que apareció en la consola con la 13
+POST {{SapucApp.Api_HostAddress}}/api/auth/restablecer-contrasena
+Content-Type: application/json
+
+{
+  "email": "turista@example.test",
+  "token": "PEGAR-ACA-EL-TOKEN-DEL-LINK",
+  "nuevaPassword": "Nueva-clave-2026"
+}
+
+### 16. Link que ya no sirve: token inventado, o mandar otra vez la 15 (esperado: 410 Gone)
+POST {{SapucApp.Api_HostAddress}}/api/auth/restablecer-contrasena
+Content-Type: application/json
+
+{
+  "email": "turista@example.test",
+  "token": "token-que-no-sirve",
+  "nuevaPassword": "Otra-clave-2026"
+}

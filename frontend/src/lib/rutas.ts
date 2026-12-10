@@ -2,6 +2,14 @@
 
 export const RUTA_INGRESAR = "/ingresar";
 export const RUTA_REGISTRO = "/registro";
+/** «¿Olvidaste tu contraseña?»: se escribe el email para recibir el link. */
+export const RUTA_OLVIDE_CONTRASENA = "/olvide-contrasena";
+/**
+ * A donde lleva el link del mail (?email=...&token=...; lo arma la API): ahí se elige la contraseña nueva.
+ * Esta y la anterior no van en RUTAS_DE_ACCESO: el link del mail tiene que abrirse aunque en esa
+ * computadora haya una sesión abierta.
+ */
+export const RUTA_RESTABLECER_CONTRASENA = "/restablecer-contrasena";
 export const RUTA_INICIO = "/inicio";
 /** Catálogo de servicios. Es público: se puede mirar sin cuenta (como GET /api/servicios). */
 export const RUTA_SERVICIOS = "/servicios";

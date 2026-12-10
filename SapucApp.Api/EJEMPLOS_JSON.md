@@ -43,6 +43,8 @@ Las reservas **Pendientes** no consumen cupos. Recién se descuentan cuando el p
 | `POST` | `/api/auth/register` | Público | ✅ Implementado | Emiliano |
 | `POST` | `/api/auth/login` | Público | ✅ Implementado | Emiliano |
 | `GET` | `/api/users/me` | Cualquier usuario logueado | ✅ Implementado | Emiliano |
+| `POST` | `/api/auth/olvide-contrasena` | Público | 🔀 En PR (`feat/recuperar-contrasena`) | Emiliano |
+| `POST` | `/api/auth/restablecer-contrasena` | Público | 🔀 En PR (`feat/recuperar-contrasena`) | Emiliano |
 | `POST` | `/api/servicios` | Prestador | 🔀 En PR | Hernán |
 | `GET` | `/api/servicios/mios` | Prestador | 🔀 En PR | Hernán |
 | `GET` | `/api/servicios/pendientes` | Administrador | 🔀 En PR | Hernán |
@@ -116,6 +118,56 @@ El registro público solo acepta `rol` 1 (Turista) o 2 (Prestador). El administr
   "fechaCreacion": "2026-12-08T20:44:27Z"
 }
 ```
+
+### `POST /api/auth/olvide-contrasena` → `200 OK` 🔀
+
+«¿Olvidaste tu contraseña?». Si el email es de una cuenta, la API genera un token con Identity (`GeneratePasswordResetTokenAsync`) y manda un mail con el link usando `IEmailSender`. Por ahora la implementación es `ConsoleEmailSender`: el mail **se escribe en la consola de la API** (de ahí se copia el link para probar).
+
+```json
+{
+  "email": "turista@example.test"
+}
+```
+
+Responde **siempre `200` con el mismo mensaje**, exista o no la cuenta, para no revelar qué emails están registrados:
+
+```json
+{
+  "mensaje": "Si el email es de una cuenta de SapucApp, te mandamos un link para crear una contraseña nueva."
+}
+```
+
+El link lleva al front: `{Frontend:Url}/restablecer-contrasena?email=...&token=...`. El token va en Base64Url (sin `+`, `/` ni `=`, que se rompen en una URL) y sirve **24 horas y una sola vez**.
+
+`Frontend:Url` sale de la configuración y nunca del pedido (si no, alguien podría hacer que el mail lleve a otra página). En desarrollo viene de `launchSettings.json` (`http://localhost:3000`); en el deploy hay que cargar la variable de entorno `Frontend__Url`.
+
+| Código | Cuándo |
+| --- | --- |
+| `400` | Email vacío o con formato inválido. |
+| `500` | Falta configurar `Frontend:Url` (pasa con cualquier email, así tampoco revela nada). |
+
+### `POST /api/auth/restablecer-contrasena` → `200 OK` 🔀
+
+Recibe el email y el token **tal como vienen en el link** y la contraseña nueva (mínimo 6 caracteres). Usa `ResetPasswordAsync`, que además invalida el link: no sirve dos veces.
+
+```json
+{
+  "email": "turista@example.test",
+  "token": "Q2ZESjhBTm...",
+  "nuevaPassword": "Nueva-clave-2026"
+}
+```
+
+```json
+{
+  "mensaje": "Listo: cambiaste tu contraseña. Ya podés ingresar con la nueva."
+}
+```
+
+| Código | Cuándo |
+| --- | --- |
+| `400` | Faltan datos o la contraseña nueva no cumple las reglas de Identity. |
+| `410` | El link ya no sirve: venció, ya se usó, está cortado o el email no tiene cuenta. No se dice cuál de esas cosas pasó. El front muestra «Pedí un link nuevo». |
 
 ---
 

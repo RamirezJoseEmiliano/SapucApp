@@ -1,5 +1,7 @@
 // Lo que devuelven las Server Actions de los formularios (lo lee useActionState).
 
+import type { CampoContrasenaNueva, CampoOlvide } from "@/lib/validaciones";
+
 export interface EstadoFormulario<Campo extends string> {
   /** Mensaje general que se muestra arriba del formulario. */
   mensaje?: string;
@@ -12,4 +14,18 @@ export interface EstadoFormulario<Campo extends string> {
   valores?: Record<string, string>;
   /** Un camino alternativo para ofrecer junto al aviso (ej. "¿Nunca te registraste? Creá tu cuenta"). */
   sugerencia?: { texto: string; href: string };
+}
+
+/** Formulario «¿Olvidaste tu contraseña?». */
+export interface EstadoOlvideContrasena extends EstadoFormulario<CampoOlvide> {
+  /** Se pidió el link: a qué email (para mostrarlo en el aviso «Revisá tu email»). */
+  enviadoA?: string;
+  /** Tocó «Corregir el email»: vuelve el formulario con lo que había escrito. */
+  corregir?: boolean;
+}
+
+/** Formulario de la contraseña nueva (la página a la que lleva el link del mail). */
+export interface EstadoContrasenaNueva extends EstadoFormulario<CampoContrasenaNueva> {
+  /** La API dijo que el link ya no sirve (vencido, ya usado o cortado): hay que pedir otro. */
+  linkVencido?: boolean;
 }

@@ -22,10 +22,10 @@ Antes de dar algo por terminado: `npm run lint` y `npm run build`.
 ```
 src/
 ├── proxy.ts                  Control rápido antes de cada página (antes se llamaba "middleware")
-├── actions/auth.ts           Server Actions: ingresar, registrarse y salir
+├── actions/auth.ts           Server Actions: ingresar, registrarse, salir y recuperar la contraseña
 ├── services/                 Llamadas a la API (solo corren en el servidor)
 │   ├── api.ts                fetch base: URL de .env, token, errores y tiempo máximo
-│   └── auth.ts               login, registro y GET /api/users/me
+│   └── auth.ts               login, registro, GET /api/users/me y «¿Olvidaste tu contraseña?»
 ├── types/                    Tipos (copian los DTOs del backend) y estado de los formularios
 ├── lib/
 │   ├── sesion.ts             Guardar / leer / borrar la cookie httpOnly con el JWT
@@ -41,6 +41,8 @@ src/
 └── app/
     ├── (acceso)/ingresar     /ingresar
     ├── (acceso)/registro     /registro
+    ├── (acceso)/olvide-contrasena       /olvide-contrasena (pedir el link por mail)
+    ├── (acceso)/restablecer-contrasena  /restablecer-contrasena (a donde lleva el link)
     └── inicio                /inicio (privada)
 ```
 
