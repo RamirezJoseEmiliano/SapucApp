@@ -1,4 +1,15 @@
-import { ClipboardList, CircleCheck, Luggage, Plus, ShieldCheck, Store, WifiOff } from "lucide-react";
+import {
+  CalendarCheck,
+  ClipboardList,
+  CircleCheck,
+  Inbox,
+  Luggage,
+  Plus,
+  Search,
+  ShieldCheck,
+  Store,
+  WifiOff,
+} from "lucide-react";
 import Link from "next/link";
 
 import {
@@ -10,7 +21,14 @@ import {
   TeselaSol,
 } from "@/components/marca/teselas";
 import { buttonVariants } from "@/components/ui/button";
-import { RUTA_INICIO, RUTA_MIS_SERVICIOS, RUTA_PUBLICAR_SERVICIO } from "@/lib/rutas";
+import {
+  RUTA_INICIO,
+  RUTA_MIS_RESERVAS,
+  RUTA_MIS_SERVICIOS,
+  RUTA_PUBLICAR_SERVICIO,
+  RUTA_SERVICIOS,
+  RUTA_SOLICITUDES,
+} from "@/lib/rutas";
 import { obtenerUsuarioActual } from "@/lib/usuario-actual";
 import { cn } from "@/lib/utils";
 import { formatearWhatsapp } from "@/lib/validaciones";
@@ -23,20 +41,40 @@ const CUENTA: Record<RolUsuario, { nombre: string; icono: React.ReactNode; texto
   Turista: {
     nombre: "Cuenta de turista",
     icono: <Luggage aria-hidden className="size-5" />,
-    texto:
-      "Muy pronto vas a poder buscar y reservar peñas de chamamé, alojamientos, traslados y guías de toda Corrientes.",
+    texto: "Buscá peñas de chamamé, alojamientos, traslados y guías de toda Corrientes, y pedí tu lugar.",
   },
   Prestador: {
     nombre: "Cuenta de prestador",
     icono: <Store aria-hidden className="size-5" />,
     texto:
-      "Este es tu lugar en SapucApp. Ya podés publicar lo que ofrecés; muy pronto, también recibir reservas.",
+      "Este es tu lugar en SapucApp: publicá lo que ofrecés y respondé los pedidos de reserva que te lleguen.",
   },
   Administrador: {
     nombre: "Cuenta de administrador",
     icono: <ShieldCheck aria-hidden className="size-5" />,
     texto: "Desde acá vas a poder revisar las publicaciones y las cuentas para que todo esté en orden.",
   },
+};
+
+interface Acceso {
+  href: string;
+  texto: string;
+  icono: React.ReactNode;
+}
+
+/** Los botones de la bienvenida: lo que más usa cada tipo de cuenta. El primero es el principal (sol). */
+const ACCESOS: Record<RolUsuario, Acceso[]> = {
+  Turista: [
+    { href: RUTA_SERVICIOS, texto: "Buscar servicios", icono: <Search aria-hidden /> },
+    { href: RUTA_MIS_RESERVAS, texto: "Mis reservas", icono: <CalendarCheck aria-hidden /> },
+  ],
+  Prestador: [
+    { href: RUTA_PUBLICAR_SERVICIO, texto: "Publicar un servicio", icono: <Plus aria-hidden /> },
+    { href: RUTA_SOLICITUDES, texto: "Solicitudes recibidas", icono: <Inbox aria-hidden /> },
+    { href: RUTA_MIS_SERVICIOS, texto: "Mis servicios", icono: <ClipboardList aria-hidden /> },
+  ],
+  // Lo del administrador todavía no está: por ahora no tiene botones.
+  Administrador: [],
 };
 
 /**
@@ -65,6 +103,7 @@ export async function Saludo({ searchParams }: { searchParams: Promise<Record<st
   }
 
   const cuenta = CUENTA[usuario.rol] ?? CUENTA.Turista;
+  const accesos = ACCESOS[usuario.rol] ?? [];
   const primerNombre = usuario.nombre.trim().split(/\s+/)[0];
 
   return (
@@ -122,25 +161,25 @@ export async function Saludo({ searchParams }: { searchParams: Promise<Record<st
             )}
           </dl>
 
-          {usuario.rol === "Prestador" && (
+          {accesos.length > 0 && (
             <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
-              <Link
-                href={RUTA_PUBLICAR_SERVICIO}
-                className={cn(buttonVariants({ size: "xl" }), "bg-sol text-noche hover:bg-durazno")}
-              >
-                <Plus aria-hidden />
-                Publicar un servicio
-              </Link>
-              <Link
-                href={RUTA_MIS_SERVICIOS}
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "xl" }),
-                  "border-nacar bg-transparent text-nacar hover:bg-ciruela",
-                )}
-              >
-                <ClipboardList aria-hidden />
-                Mis servicios
-              </Link>
+              {accesos.map((acceso, posicion) => (
+                <Link
+                  key={acceso.href}
+                  href={acceso.href}
+                  className={
+                    posicion === 0
+                      ? cn(buttonVariants({ size: "xl" }), "bg-sol text-noche hover:bg-durazno")
+                      : cn(
+                          buttonVariants({ variant: "outline", size: "xl" }),
+                          "border-nacar bg-transparent text-nacar hover:bg-ciruela",
+                        )
+                  }
+                >
+                  {acceso.icono}
+                  {acceso.texto}
+                </Link>
+              ))}
             </div>
           )}
         </div>

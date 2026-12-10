@@ -8,12 +8,16 @@ export const RUTA_SERVICIOS = "/servicios";
 /** Los servicios del prestador logueado y el formulario para publicar uno nuevo. */
 export const RUTA_MIS_SERVICIOS = "/mis-servicios";
 export const RUTA_PUBLICAR_SERVICIO = "/mis-servicios/publicar";
+/** Las reservas que pidió el turista logueado, con el estado de cada una. */
+export const RUTA_MIS_RESERVAS = "/mis-reservas";
+/** Los pedidos de reserva que recibió el prestador logueado, para confirmarlos o rechazarlos. */
+export const RUTA_SOLICITUDES = "/solicitudes";
 
 /**
  * Páginas que necesitan sesión (también todo lo que cuelga de ellas: /mis-servicios/publicar).
- * Cuando haya más (mis reservas...), se agregan acá.
+ * Cuando haya más, se agregan acá.
  */
-const RUTAS_PROTEGIDAS = [RUTA_INICIO, RUTA_MIS_SERVICIOS];
+const RUTAS_PROTEGIDAS = [RUTA_INICIO, RUTA_MIS_SERVICIOS, RUTA_MIS_RESERVAS, RUTA_SOLICITUDES];
 
 /** Páginas para entrar o crear cuenta: si ya hay sesión, no tiene sentido mostrarlas. */
 const RUTAS_DE_ACCESO = [RUTA_INGRESAR, RUTA_REGISTRO];

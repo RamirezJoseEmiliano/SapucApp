@@ -18,10 +18,6 @@ interface FechasServicioProps {
 /** Los días de hoy en adelante, cada uno con los lugares que quedan libres. */
 export function FechasServicio({ idTitulo, disponibilidades, fechaBuscada, hoy }: FechasServicioProps) {
   const proximas = fechasDesde(disponibilidades, hoy);
-  const faltaLaBuscada =
-    fechaBuscada !== undefined &&
-    fechaBuscada >= hoy &&
-    !proximas.some((disponibilidad) => disponibilidad.fecha === fechaBuscada);
 
   return (
     <div className="flex flex-col gap-3">
@@ -29,15 +25,7 @@ export function FechasServicio({ idTitulo, disponibilidades, fechaBuscada, hoy }
         Fechas y lugares libres
       </h2>
 
-      {faltaLaBuscada && (
-        <p className="flex items-start gap-3 rounded-2xl border-2 border-sol bg-nacar p-4 text-lg">
-          <Info aria-hidden className="mt-0.5 size-6 shrink-0" />
-          <span>
-            No tiene fecha el <strong>{formatearDia(fechaBuscada, hoy)}</strong>.
-            {proximas.length > 0 && " Mirá los otros días."}
-          </span>
-        </p>
-      )}
+      <AvisoFechaBuscada proximas={proximas} fechaBuscada={fechaBuscada} hoy={hoy} />
 
       {proximas.length === 0 ? (
         <p className="flex items-start gap-3 text-lg">
@@ -57,6 +45,39 @@ export function FechasServicio({ idTitulo, disponibilidades, fechaBuscada, hoy }
         </ul>
       )}
     </div>
+  );
+}
+
+interface AvisoFechaBuscadaProps {
+  /** Los días de hoy en adelante, ya ordenados (fechasDesde). */
+  proximas: DisponibilidadDto[];
+  /** El día que se buscó en el catálogo ("AAAA-MM-DD"). */
+  fechaBuscada?: string;
+  hoy: string;
+}
+
+/**
+ * Si llegó desde el catálogo buscando un día que este servicio no tiene, se lo decimos antes de la lista
+ * (así no lo busca de más). Si el día está en la lista, o ya pasó, no muestra nada.
+ * Lo usan la lista de fechas y el formulario de reserva.
+ */
+export function AvisoFechaBuscada({ proximas, fechaBuscada, hoy }: AvisoFechaBuscadaProps) {
+  if (
+    fechaBuscada === undefined ||
+    fechaBuscada < hoy ||
+    proximas.some((disponibilidad) => disponibilidad.fecha === fechaBuscada)
+  ) {
+    return null;
+  }
+
+  return (
+    <p className="flex items-start gap-3 rounded-2xl border-2 border-sol bg-nacar p-4 text-lg">
+      <Info aria-hidden className="mt-0.5 size-6 shrink-0" />
+      <span>
+        No tiene fecha el <strong>{formatearDia(fechaBuscada, hoy)}</strong>.
+        {proximas.length > 0 && " Mirá los otros días."}
+      </span>
+    </p>
   );
 }
 

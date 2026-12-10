@@ -1,10 +1,10 @@
-import { ExternalLink, Info, MapPin, Store } from "lucide-react";
+import { ExternalLink, MapPin, Store } from "lucide-react";
 import { io } from "next/cache";
 import { notFound } from "next/navigation";
 
 import { AvisoSinConexion, EnlaceVolver } from "@/components/cuenta/avisos";
+import { SeccionReserva } from "@/components/reservas/seccion-reserva";
 import { EtiquetaCategoria } from "@/components/servicios/etiqueta-categoria";
-import { FechasServicio } from "@/components/servicios/fechas-servicio";
 import { PortadaServicio, esFotoValida } from "@/components/servicios/portada-servicio";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -18,6 +18,7 @@ import {
 import { hoyEnArgentina } from "@/lib/fechas";
 import { formatearPrecio } from "@/lib/precios";
 import { RUTA_SERVICIOS } from "@/lib/rutas";
+import { obtenerUsuarioSiHay } from "@/lib/usuario-actual";
 import { cn } from "@/lib/utils";
 import { obtenerServicio } from "@/services/servicios";
 import type { ServicioDto } from "@/types/servicios";
@@ -28,8 +29,9 @@ interface DetalleServicioProps {
 }
 
 /**
- * El detalle de un servicio (GET /api/servicios/{id}): fotos, descripción, precio y sus fechas con lugares libres.
- * Lee la URL y llama a la API, así que se usa dentro de <Suspense>.
+ * El detalle de un servicio (GET /api/servicios/{id}): fotos, descripción, precio y el formulario para reservar
+ * (o solo las fechas con lugares libres, según quién mire).
+ * Lee la URL, la sesión y llama a la API, así que se usa dentro de <Suspense>.
  */
 export async function DetalleServicio({ params, searchParams }: DetalleServicioProps) {
   const [{ id: texto }, parametros] = await Promise.all([params, searchParams]);
@@ -44,7 +46,8 @@ export async function DetalleServicio({ params, searchParams }: DetalleServicioP
     </EnlaceVolver>
   );
 
-  const resultado = await obtenerServicio(id);
+  // El servicio y quién mira, al mismo tiempo. Sin sesión, usuario es null y se ve como visitante.
+  const [resultado, usuario] = await Promise.all([obtenerServicio(id), obtenerUsuarioSiHay()]);
   if (!resultado.ok) {
     const { status, mensaje } = resultado.error;
     // 404: no existe, o no está aprobado y publicado. Se muestra not-found.tsx.
@@ -119,16 +122,14 @@ export async function DetalleServicio({ params, searchParams }: DetalleServicioP
             <p className="text-lg text-muted-foreground">Precio por persona</p>
             <p className="font-display text-4xl leading-tight font-semibold">{formatearPrecio(servicio.precio)}</p>
           </div>
-          <FechasServicio
+          <SeccionReserva
+            servicio={servicio}
+            usuario={usuario}
             idTitulo={ids.fechas}
-            disponibilidades={servicio.disponibilidades}
-            fechaBuscada={filtros.fecha}
+            filtros={filtros}
+            parametros={parametros}
             hoy={hoy}
           />
-          <p className="flex items-start gap-3 rounded-2xl bg-muted p-4 text-lg">
-            <Info aria-hidden className="mt-0.5 size-6 shrink-0" />
-            <span>Muy pronto vas a poder reservar tu lugar desde SapucApp.</span>
-          </p>
         </section>
 
         <section aria-labelledby={ids.descripcion} className="flex flex-col gap-3 lg:col-start-1">
