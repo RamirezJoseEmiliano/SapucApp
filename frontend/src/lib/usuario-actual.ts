@@ -30,3 +30,18 @@ export const obtenerUsuarioActual = cache(async (): Promise<UsuarioPerfilDto | n
   }
   return null;
 });
+
+/**
+ * Para las páginas públicas (como el detalle de un servicio): el usuario logueado, o null si no hay sesión.
+ * A diferencia de obtenerUsuarioActual, nunca manda al login: sin sesión la página se ve igual, como visitante.
+ * Si el token ya no sirve (la API responde 401) o la API no responde, también devuelve null.
+ * No miramos el vencimiento del token acá: eso lee el reloj, y Next no deja leerlo mientras arma la parte fija
+ * de la página. Si venció, la API lo dice igual.
+ */
+export const obtenerUsuarioSiHay = cache(async (): Promise<UsuarioPerfilDto | null> => {
+  const token = await leerToken();
+  if (!token) return null;
+
+  const resultado = await obtenerMiPerfil(token);
+  return resultado.ok ? resultado.datos : null;
+});

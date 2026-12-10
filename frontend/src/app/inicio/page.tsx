@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { EncabezadoCuenta } from "@/components/cuenta/encabezado-cuenta";
-import { Proximamente, ProximamenteCargando } from "@/components/inicio/proximamente";
+import { Accesos, AccesosCargando } from "@/components/inicio/accesos";
 import { Saludo, SaludoCargando } from "@/components/inicio/saludo";
 
 export const metadata: Metadata = { title: "Inicio" };
@@ -23,8 +23,8 @@ export default function PaginaInicio({ searchParams }: PageProps<"/inicio">) {
         </Suspense>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
-          <Suspense fallback={<ProximamenteCargando />}>
-            <Proximamente />
+          <Suspense fallback={<AccesosCargando />}>
+            <Accesos />
           </Suspense>
 
           <section aria-labelledby="sabias-que" className="rounded-3xl bg-sol p-6 text-noche sm:p-8">

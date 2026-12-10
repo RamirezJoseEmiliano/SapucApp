@@ -18,7 +18,7 @@ export interface ErrorApi {
 const TIEMPO_MAXIMO_MS = 10_000;
 
 interface OpcionesLlamada {
-  metodo?: "GET" | "POST";
+  metodo?: "GET" | "POST" | "PATCH";
   cuerpo?: unknown;
   /** JWT del usuario: se manda como "Authorization: Bearer <token>". */
   token?: string;

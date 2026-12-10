@@ -72,6 +72,17 @@ export function useErroresFormulario<Campo extends string>(
     setLocales((anteriores) => ({ ...anteriores, [campo]: validarCampo(campo, datos) }));
   }
 
+  /**
+   * Revisa un campo en el momento y muestra (o saca) su aviso. Es para cuando el valor cambia sin que la persona
+   * escriba en la cajita (por ejemplo, con los botones − y + de los lugares), porque eso no dispara onChange.
+   * Lee lo que está en pantalla: si el cambio viene de un estado de React, antes hay que dibujarlo (flushSync).
+   */
+  function revisar(campo: Campo) {
+    if (!formRef.current) return;
+    const error = validarCampo(campo, new FormData(formRef.current));
+    setLocales((anteriores) => ({ ...anteriores, [campo]: error }));
+  }
+
   /** Devuelve true si se puede enviar. Si no, muestra los errores y después enfoca el primero. */
   function alEnviar(evento: FormEvent<HTMLFormElement>, avisoSiHayErrores: string) {
     const datos = new FormData(evento.currentTarget);
@@ -102,7 +113,7 @@ export function useErroresFormulario<Campo extends string>(
     if (estado.errores || estado.mensaje) enfocarPrimerError(formRef.current, avisoRef.current);
   }, [estado]);
 
-  return { formRef, avisoRef, errores, aviso, avisoDelServidor, alCambiar, alSalir, alEnviar };
+  return { formRef, avisoRef, errores, aviso, avisoDelServidor, alCambiar, alSalir, alEnviar, revisar };
 }
 
 /** El atributo name del elemento que disparó el evento (un input, un radio...). */

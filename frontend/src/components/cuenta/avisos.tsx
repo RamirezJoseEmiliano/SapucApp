@@ -44,24 +44,50 @@ export function AvisoSinConexion({ titulo, reintentar }: AvisoSinConexionProps) 
   );
 }
 
-/** Para quien entra a una página de prestadores con otra cuenta (por ejemplo, de turista). */
-export function SoloPrestadores() {
+interface AvisoOtraCuentaProps {
+  id: string;
+  titulo: string;
+  children: ReactNode;
+}
+
+/** Para quien entra a una página pensada para otro tipo de cuenta: qué es esta parte y cómo volver. */
+function AvisoOtraCuenta({ id, titulo, children }: AvisoOtraCuentaProps) {
   return (
     <section
-      aria-labelledby="solo-prestadores"
+      aria-labelledby={id}
       className="flex flex-col items-start gap-4 rounded-3xl border-2 border-sol bg-nacar p-6 sm:p-10"
     >
       <Info aria-hidden className="size-10 text-noche" />
-      <h2 id="solo-prestadores" className="font-display text-3xl font-semibold">
-        Esta parte es para prestadores
+      <h2 id={id} className="font-display text-3xl font-semibold">
+        {titulo}
       </h2>
-      <p className="max-w-[40rem] text-xl leading-normal">
-        Publicar servicios y ver «Mis servicios» es para las cuentas de prestador: las de quienes ofrecen peñas,
-        alojamientos, traslados o recorridos guiados.
-      </p>
+      <p className="max-w-[40rem] text-xl leading-normal">{children}</p>
       <Link href={RUTA_INICIO} className={cn(buttonVariants({ size: "lg" }), "mt-2")}>
         Ir a tu inicio
       </Link>
     </section>
+  );
+}
+
+/**
+ * Para quien entra a una página de prestadores con otra cuenta (por ejemplo, de turista).
+ * `children` reemplaza la explicación, para decir qué es la página en la que está.
+ */
+export function SoloPrestadores({ children }: { children?: ReactNode }) {
+  return (
+    <AvisoOtraCuenta id="solo-prestadores" titulo="Esta parte es para prestadores">
+      {children ??
+        "Publicar servicios y ver «Mis servicios» es para las cuentas de prestador: las de quienes ofrecen peñas, alojamientos, traslados o recorridos guiados."}
+    </AvisoOtraCuenta>
+  );
+}
+
+/** Para quien entra a una página de turistas (como «Mis reservas») con otra cuenta. */
+export function SoloTuristas() {
+  return (
+    <AvisoOtraCuenta id="solo-turistas" titulo="Esta parte es para turistas">
+      «Mis reservas» es para las cuentas de turista: las de quienes reservan lugar en peñas, alojamientos, traslados
+      o recorridos guiados.
+    </AvisoOtraCuenta>
   );
 }
