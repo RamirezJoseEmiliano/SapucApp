@@ -3,7 +3,9 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using SapucApp.Entities.Enums;
 using SapucApp.Entities.Models;
@@ -13,14 +15,31 @@ namespace SapucApp.Services;
 
 public class AuthService
 {
+    // Cuánto sirve el link de "¿Olvidaste tu contraseña?". Program.cs se lo pasa a Identity
+    // y el mail lo menciona. Si se cambia, cambiar también los textos del front que dicen "24 horas".
+    public static readonly TimeSpan DuracionLinkContrasena = TimeSpan.FromHours(24);
+
+    // El mismo mensaje exista o no la cuenta: así nadie puede usar este endpoint
+    // para averiguar qué emails están registrados en SapucApp.
+    private const string MensajeLinkEnviado =
+        "Si el email es de una cuenta de SapucApp, te mandamos un link para crear una contraseña nueva.";
+
     // UserManager es la clase de Identity para crear, buscar y validar usuarios.
     private readonly UserManager<Usuario> _userManager;
     private readonly IConfiguration _config;
+    private readonly IEmailSender _emailSender;
+    private readonly ILogger<AuthService> _logger;
 
-    public AuthService(UserManager<Usuario> userManager, IConfiguration config)
+    public AuthService(
+        UserManager<Usuario> userManager,
+        IConfiguration config,
+        IEmailSender emailSender,
+        ILogger<AuthService> logger)
     {
         _userManager = userManager;
         _config = config;
+        _emailSender = emailSender;
+        _logger = logger;
     }
 
     public static string NormalizarEmail(string email) =>
@@ -103,6 +122,114 @@ public class AuthService
 
         return (await ArmarRespuestaAsync(usuario), null);
     }
+
+    // "¿Olvidaste tu contraseña?": si el email es de una cuenta, le manda un link para crear una nueva.
+    // Responde lo mismo exista o no la cuenta (ver MensajeLinkEnviado).
+    public async Task<(MensajeResponseDto? Data, ErrorResponseDto? Error)> OlvideContrasenaAsync(
+        OlvideContrasenaRequestDto dto)
+    {
+        // La dirección del front sale de la configuración, nunca del pedido: si saliera del pedido,
+        // alguien podría hacer que el mail lleve a una página suya y quedarse con el token.
+        // Se revisa antes de buscar el email, así este error tampoco dice nada sobre la cuenta.
+        var urlFront = _config["Frontend:Url"]?.TrimEnd('/');
+        if (!Uri.TryCreate(urlFront, UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            _logger.LogError(
+                "Falta configurar Frontend:Url (por ejemplo http://localhost:3000): no se puede armar el link para cambiar la contraseña.");
+            return (null, Error(StatusCodes.Status500InternalServerError,
+                "No se pudo enviar el link. Intentá de nuevo más tarde."));
+        }
+
+        var respuesta = new MensajeResponseDto { Mensaje = MensajeLinkEnviado };
+
+        var usuario = await _userManager.FindByEmailAsync(NormalizarEmail(dto.Email));
+        if (usuario?.Email is null)
+        {
+            return (respuesta, null); // no hay cuenta: respondemos lo mismo que si la hubiera
+        }
+
+        try
+        {
+            var token = await _userManager.GeneratePasswordResetTokenAsync(usuario);
+
+            // El token trae caracteres como + / = que se rompen en una URL: lo pasamos a Base64Url.
+            var tokenParaUrl = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+            var link = $"{urlFront}/restablecer-contrasena?email={Uri.EscapeDataString(usuario.Email)}&token={tokenParaUrl}";
+
+            await _emailSender.EnviarAsync(
+                usuario.Email,
+                "Creá tu contraseña nueva de SapucApp",
+                ArmarMailContrasena(usuario.Nombre, link));
+        }
+        catch (Exception ex)
+        {
+            // Si falla, tampoco lo avisamos: con un error distinto se sabría que el email tiene cuenta.
+            _logger.LogError(ex, "No se pudo enviar el link para cambiar la contraseña.");
+        }
+
+        return (respuesta, null);
+    }
+
+    // Crea la contraseña nueva con el email y el token del link.
+    // Si el link no sirve, responde 410 Gone ("esto ya no existe") sin decir por qué:
+    // vencido, ya usado, cortado al copiarlo o de un email que no tiene cuenta.
+    public async Task<(MensajeResponseDto? Data, ErrorResponseDto? Error)> RestablecerContrasenaAsync(
+        RestablecerContrasenaRequestDto dto)
+    {
+        var linkNoSirve = Error(StatusCodes.Status410Gone,
+            "El link para cambiar la contraseña ya no sirve. Pedí uno nuevo.");
+
+        var usuario = await _userManager.FindByEmailAsync(NormalizarEmail(dto.Email));
+        if (usuario is null)
+        {
+            return (null, linkNoSirve);
+        }
+
+        string token;
+        try
+        {
+            token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(dto.Token));
+        }
+        catch (FormatException)
+        {
+            return (null, linkNoSirve); // no es Base64Url: el link se cortó o lo modificaron
+        }
+
+        // ResetPasswordAsync revisa el token, valida la contraseña nueva, la guarda hasheada y cambia
+        // el "security stamp" del usuario: por eso el mismo link no sirve dos veces.
+        var resultado = await _userManager.ResetPasswordAsync(usuario, token, dto.NuevaPassword);
+        if (!resultado.Succeeded)
+        {
+            if (resultado.Errors.Any(e => e.Code == "InvalidToken"))
+            {
+                return (null, linkNoSirve);
+            }
+
+            return (null, new ErrorResponseDto
+            {
+                StatusCode = StatusCodes.Status400BadRequest,
+                Mensaje = "La contraseña nueva no cumple los requisitos.",
+                Errores = resultado.Errors.Select(e => e.Description).ToList()
+            });
+        }
+
+        return (new MensajeResponseDto
+        {
+            Mensaje = "Listo: cambiaste tu contraseña. Ya podés ingresar con la nueva."
+        }, null);
+    }
+
+    private static string ArmarMailContrasena(string nombre, string link) => $"""
+        Hola, {nombre}:
+
+        Pediste crear una contraseña nueva para tu cuenta de SapucApp.
+        Para hacerlo, abrí este link (sirve por {DuracionLinkContrasena.TotalHours} horas y una sola vez):
+
+        {link}
+
+        Si no lo pediste vos, no hagas nada: tu contraseña sigue siendo la misma.
+        """;
 
     private async Task<AuthResponseDto> ArmarRespuestaAsync(Usuario usuario)
     {

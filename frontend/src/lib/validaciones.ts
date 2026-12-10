@@ -1,4 +1,4 @@
-// Validaciones de los formularios de ingreso y registro.
+// Validaciones de los formularios de ingreso, registro y contraseña olvidada.
 // Se usan en el navegador (para avisar al instante) y en el servidor (porque el navegador se puede saltear).
 // Las reglas son las mismas que valida la API (AuthDtos.cs) y la base de datos.
 
@@ -6,6 +6,9 @@ import type { RolRegistro } from "@/types/auth";
 
 export type CampoIngreso = "email" | "password";
 export type CampoRegistro = "tipoCuenta" | "nombre" | "email" | "password" | "whatsapp";
+export type CampoOlvide = "email";
+/** La contraseña nueva y su repetición (los dos name del formulario). */
+export type CampoContrasenaNueva = "password" | "repetir";
 
 /** Un mensaje por campo con problemas. Si el campo está bien, no aparece. */
 export type Errores<Campo extends string> = Partial<Record<Campo, string>>;
@@ -24,6 +27,9 @@ export const MENSAJES = {
     "Los emails no llevan tildes, eñes ni espacios. Revisalo: por ejemplo, munoz@gmail.com.",
   passwordVacia: "Escribí tu contraseña.",
   passwordCorta: `La contraseña tiene que tener al menos ${LIMITES.passwordMinimo} letras o números.`,
+  passwordNuevaVacia: "Escribí tu contraseña nueva.",
+  repetirVacia: "Escribí otra vez la contraseña nueva, igual que arriba.",
+  repetirDistinta: "Las dos contraseñas no son iguales. Tocá «Mostrar» en cada una para compararlas.",
   nombreVacio: "Escribí tu nombre y apellido.",
   nombreLargo: `El nombre es demasiado largo: usá hasta ${LIMITES.nombre} letras.`,
   tipoCuentaVacio: "Elegí cómo vas a usar SapucApp: para conocer Corrientes o para ofrecer tus servicios.",
@@ -113,6 +119,54 @@ export function validarFormulario<Campo extends string>(
     if (error) errores[campo] = error;
   }
   return errores;
+}
+
+// ---------- Contraseña olvidada ----------
+
+export function validarCampoOlvide(_campo: CampoOlvide, datos: FormData): string | undefined {
+  return validarEmail(leerTexto(datos, "email"));
+}
+
+export const CAMPOS_OLVIDE = ["email"] as const satisfies readonly CampoOlvide[];
+
+/** La contraseña nueva tiene las mismas reglas que en el registro, y la repetición tiene que ser igual. */
+export function validarCampoContrasenaNueva(
+  campo: CampoContrasenaNueva,
+  datos: FormData,
+): string | undefined {
+  const password = leerTexto(datos, "password");
+  if (campo === "password") {
+    if (password === "") return MENSAJES.passwordNuevaVacia;
+    if (password.length < LIMITES.passwordMinimo) return MENSAJES.passwordCorta;
+    return undefined;
+  }
+
+  const repetir = leerTexto(datos, "repetir");
+  if (repetir === "") return MENSAJES.repetirVacia;
+  if (repetir !== password) return MENSAJES.repetirDistinta;
+  return undefined;
+}
+
+export const CAMPOS_CONTRASENA_NUEVA = [
+  "password",
+  "repetir",
+] as const satisfies readonly CampoContrasenaNueva[];
+
+// El token del link viene en Base64Url (solo letras, números, "-" y "_"). La API acepta hasta 2000.
+const PATRON_TOKEN = /^[A-Za-z0-9_-]{1,2000}$/;
+
+/**
+ * Revisa el email y el token que trae el link del mail (?email=...&token=...).
+ * Devuelve null si falta alguno o está roto, por ejemplo si el link se cortó al copiarlo.
+ */
+export function leerLinkContrasena(
+  email: unknown,
+  token: unknown,
+): { email: string; token: string } | null {
+  if (typeof email !== "string" || typeof token !== "string") return null;
+  const emailLimpio = email.trim();
+  if (validarEmail(emailLimpio) !== undefined || !PATRON_TOKEN.test(token)) return null;
+  return { email: emailLimpio, token };
 }
 
 export function esTipoCuenta(valor: string): valor is RolRegistro {

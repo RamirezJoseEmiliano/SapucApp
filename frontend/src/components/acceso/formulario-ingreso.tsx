@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useActionState } from "react";
 
 import { ingresar } from "@/actions/auth";
 import { useErroresFormulario } from "@/hooks/use-errores-formulario";
+import { RUTA_OLVIDE_CONTRASENA } from "@/lib/rutas";
 import { CAMPOS_INGRESO, validarCampoIngreso, type CampoIngreso } from "@/lib/validaciones";
 import type { EstadoFormulario } from "@/types/formularios";
 
@@ -64,6 +66,16 @@ export function FormularioIngreso() {
       />
 
       <CampoContrasena etiqueta="Contraseña" autoComplete="current-password" error={errores.password} />
+
+      {/* Pegado a la contraseña, que es donde la persona se da cuenta de que no se acuerda. */}
+      <p className="-mt-4 text-lg">
+        <Link
+          href={RUTA_OLVIDE_CONTRASENA}
+          className="inline-flex min-h-12 items-center font-bold underline decoration-fucsia decoration-2 underline-offset-4"
+        >
+          ¿Olvidaste tu contraseña?
+        </Link>
+      </p>
 
       {/* Si venía de una página privada, después de ingresar lo llevamos ahí. */}
       <Suspense fallback={null}>

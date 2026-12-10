@@ -51,6 +51,23 @@ export interface UsuarioPerfilDto {
   fechaCreacion: string;
 }
 
+/** POST /api/auth/olvide-contrasena */
+export interface OlvideContrasenaRequestDto {
+  email: string;
+}
+
+/** POST /api/auth/restablecer-contrasena. El email y el token salen del link del mail. */
+export interface RestablecerContrasenaRequestDto {
+  email: string;
+  token: string;
+  nuevaPassword: string;
+}
+
+/** Respuesta con un mensaje (la usan olvide-contrasena y restablecer-contrasena). */
+export interface MensajeResponseDto {
+  mensaje: string;
+}
+
 /** Forma de todos los errores de la API. */
 export interface ErrorResponseDto {
   statusCode: number;
