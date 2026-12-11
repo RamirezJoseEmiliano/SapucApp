@@ -21,16 +21,18 @@ export const RUTA_MIS_RESERVAS = "/mis-reservas";
 /** Los pedidos de reserva que recibió el prestador logueado, para confirmarlos o rechazarlos. */
 export const RUTA_SOLICITUDES = "/solicitudes";
 /**
- * Moderación, para el administrador. La página todavía no existe (es tarea de Valentino): mientras tanto,
- * el link del menú lleva a «página no encontrada».
+ * Las páginas del administrador. El proxy solo se fija que haya sesión: que la cuenta sea de administrador
+ * lo controla cada página (y la API, que rechaza a cualquier otra).
  */
+export const RUTA_ADMIN = "/admin";
+/** Moderación, para el administrador: las publicaciones nuevas que esperan que las apruebe o las rechace. */
 export const RUTA_MODERACION = "/admin/moderacion";
 
 /**
  * Páginas que necesitan sesión (también todo lo que cuelga de ellas: /mis-servicios/publicar).
  * Cuando haya más, se agregan acá.
  */
-const RUTAS_PROTEGIDAS = [RUTA_INICIO, RUTA_MIS_SERVICIOS, RUTA_MIS_RESERVAS, RUTA_SOLICITUDES];
+const RUTAS_PROTEGIDAS = [RUTA_INICIO, RUTA_MIS_SERVICIOS, RUTA_MIS_RESERVAS, RUTA_SOLICITUDES, RUTA_ADMIN];
 
 /** Páginas para entrar o crear cuenta: si ya hay sesión, no tiene sentido mostrarlas. */
 const RUTAS_DE_ACCESO = [RUTA_INGRESAR, RUTA_REGISTRO];

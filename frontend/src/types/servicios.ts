@@ -75,6 +75,14 @@ export interface CrearServicioDto {
   disponibilidades: DisponibilidadNuevaDto[];
 }
 
+/**
+ * PATCH /api/servicios/{id}/moderacion (ModerarServicioDto): lo manda el administrador.
+ * true la aprueba (aparece en el catálogo); false la rechaza (queda afuera).
+ */
+export interface ModerarServicioDto {
+  aprobar: boolean;
+}
+
 /** Filtros del catálogo. Todos son opcionales y se pueden combinar (igual que en la API). */
 export interface FiltrosCatalogo {
   categoria?: CategoriaServicio;
