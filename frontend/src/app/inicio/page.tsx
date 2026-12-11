@@ -8,9 +8,9 @@ import { Saludo, SaludoCargando } from "@/components/inicio/saludo";
 
 export const metadata: Metadata = { title: "Inicio" };
 
-// Con Cache Components, todo lo que no depende del usuario (encabezado) se prerenderiza y aparece al instante;
-// lo que lee la sesión (saludo, accesos y el dato cultural, que es solo para turistas) va dentro de <Suspense>
-// y llega enseguida después.
+// Con Cache Components, todo lo que no depende del usuario (como el logo del encabezado) se prerenderiza y aparece
+// al instante; lo que lee la sesión (el menú del encabezado, el saludo, los accesos y el dato cultural, que es solo
+// para turistas) va dentro de <Suspense> y llega enseguida después.
 export default function PaginaInicio({ searchParams }: PageProps<"/inicio">) {
   return (
     <div className="flex min-h-dvh flex-col">
