@@ -26,6 +26,25 @@ public class ReservaService
             return (null, Error(StatusCodes.Status400BadRequest, "No se puede reservar una fecha pasada."));
         }
 
+        // Con EnableRetryOnFailure, las transacciones manuales tienen que ir dentro de la
+        // "estrategia de ejecución": si la conexión falla, se reintenta TODO el bloque.
+        var estrategia = _db.Database.CreateExecutionStrategy();
+        var (reservaId, error) = await estrategia.ExecuteAsync(() => CrearEnTransaccionAsync(turistaId, dto));
+
+        if (error is not null)
+        {
+            return (null, error);
+        }
+
+        var creada = await ConsultaBase().FirstAsync(r => r.Id == reservaId);
+        return (Mapear(creada, paraPrestador: false), null);
+    }
+
+    private async Task<(int? ReservaId, ErrorResponseDto? Error)> CrearEnTransaccionAsync(int turistaId, CrearReservaDto dto)
+    {
+        // Si es un reintento, descartamos lo que haya quedado del intento anterior.
+        _db.ChangeTracker.Clear();
+
         // Transacción "Serializable": mientras revisamos el cupo, nadie más puede meter
         // reservas para ese servicio y fecha. Así no se venden más lugares de los que hay.
         await using var transaccion = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
@@ -83,8 +102,7 @@ public class ReservaService
         await _db.SaveChangesAsync();
         await transaccion.CommitAsync();
 
-        var creada = await ConsultaBase().FirstAsync(r => r.Id == reserva.Id);
-        return (Mapear(creada, paraPrestador: false), null);
+        return (reserva.Id, null);
     }
 
     // ===== Mis reservas (Turista) =====
@@ -120,6 +138,23 @@ public class ReservaService
     public async Task<(ReservaResponseDto? Data, ErrorResponseDto? Error)> CambiarEstadoAsync(
         int prestadorId, int reservaId, bool confirmar)
     {
+        var estrategia = _db.Database.CreateExecutionStrategy();
+        var error = await estrategia.ExecuteAsync(
+            () => CambiarEstadoEnTransaccionAsync(prestadorId, reservaId, confirmar));
+
+        if (error is not null)
+        {
+            return (null, error);
+        }
+
+        var actualizada = await ConsultaBase().FirstAsync(r => r.Id == reservaId);
+        return (Mapear(actualizada, paraPrestador: true), null);
+    }
+
+    private async Task<ErrorResponseDto?> CambiarEstadoEnTransaccionAsync(int prestadorId, int reservaId, bool confirmar)
+    {
+        _db.ChangeTracker.Clear();
+
         await using var transaccion = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
         var reserva = await _db.Reservas
@@ -129,13 +164,13 @@ public class ReservaService
         // Si la reserva no es de un servicio suyo, para él "no existe".
         if (reserva is null || reserva.Servicio.PrestadorId != prestadorId)
         {
-            return (null, Error(StatusCodes.Status404NotFound, "La reserva no existe."));
+            return Error(StatusCodes.Status404NotFound, "La reserva no existe.");
         }
 
         if (reserva.Estado != EstadoReserva.Pendiente)
         {
-            return (null, Error(StatusCodes.Status409Conflict,
-                $"La reserva ya fue {reserva.Estado.ToString().ToLower()}."));
+            return Error(StatusCodes.Status409Conflict,
+                $"La reserva ya fue {reserva.Estado.ToString().ToLower()}.");
         }
 
         if (confirmar)
@@ -149,8 +184,8 @@ public class ReservaService
 
             if (reserva.CantidadLugares > libres)
             {
-                return (null, Error(StatusCodes.Status409Conflict,
-                    $"No hay cupo suficiente para confirmar. Lugares libres: {libres}."));
+                return Error(StatusCodes.Status409Conflict,
+                    $"No hay cupo suficiente para confirmar. Lugares libres: {libres}.");
             }
 
             reserva.Estado = EstadoReserva.Confirmada;
@@ -163,8 +198,7 @@ public class ReservaService
         await _db.SaveChangesAsync();
         await transaccion.CommitAsync();
 
-        var actualizada = await ConsultaBase().FirstAsync(r => r.Id == reservaId);
-        return (Mapear(actualizada, paraPrestador: true), null);
+        return null;
     }
 
     // ---------- helpers ----------
