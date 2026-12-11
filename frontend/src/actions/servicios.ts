@@ -3,21 +3,34 @@
 import { revalidatePath } from "next/cache";
 import { RedirectType, redirect } from "next/navigation";
 
+import { leerIdServicio } from "@/lib/catalogo";
 import { hoyEnArgentina } from "@/lib/fechas";
-import { RUTA_INGRESAR, RUTA_MIS_SERVICIOS, RUTA_PUBLICAR_SERVICIO } from "@/lib/rutas";
+import {
+  RUTA_INGRESAR,
+  RUTA_INICIO,
+  RUTA_MIS_SERVICIOS,
+  RUTA_MODERACION,
+  RUTA_PUBLICAR_SERVICIO,
+  RUTA_SERVICIOS,
+} from "@/lib/rutas";
 import { leerToken } from "@/lib/sesion";
-import { hayErrores, validarFormulario } from "@/lib/validaciones";
+import { hayErrores, leerTexto, validarFormulario } from "@/lib/validaciones";
 import {
   armarServicio,
   camposDelFormulario,
   validarCampoServicio,
 } from "@/lib/validaciones-servicio";
-import { crearServicio } from "@/services/servicios";
+import { crearServicio, moderarServicio } from "@/services/servicios";
 import type { EstadoFormulario } from "@/types/formularios";
 
-// Server Action del formulario "Publicar un servicio".
-// Valida de nuevo (el navegador se puede saltear), llama a POST /api/servicios con el token de la cookie
-// y, si sale bien, lleva a "Mis servicios". Si algo falla, devuelve lo escrito para no borrárselo.
+// Server Actions de los servicios:
+// - publicarServicio: el formulario «Publicar un servicio» (prestadores).
+// - moderarPublicacion: los botones «Aprobar» y «Rechazar» de «Publicaciones para revisar» (administrador).
+// Como las demás: validan de nuevo (el navegador se puede saltear), llaman a la API con el token de la cookie
+// y explican los problemas en castellano simple.
+
+// ---------- Publicar (prestador) ----------
+// Si sale bien, lleva a "Mis servicios". Si algo falla, devuelve lo escrito para no borrárselo.
 
 const AVISOS = {
   revisarCampos: "Faltan algunos datos o hay que corregirlos. Te los marcamos abajo.",
@@ -78,4 +91,58 @@ function valoresEscritos(formData: FormData): Record<string, string> {
     if (typeof valor === "string" && !nombre.startsWith("$")) valores[nombre] = valor;
   }
   return valores;
+}
+
+// ---------- Moderar una publicación (administrador) ----------
+
+const AVISOS_MODERACION = {
+  yaNoExiste: "Esta publicación ya no está en SapucApp. Volvé a cargar la página para ver la lista al día.",
+  soloAdministradores: "Solo la cuenta de administrador puede aprobar o rechazar publicaciones.",
+  sinConexion:
+    "No pudimos conectarnos con SapucApp. Revisá tu conexión a internet e intentá de nuevo en un ratito.",
+  errorGeneral: "Algo salió mal de nuestro lado. Por favor, intentá de nuevo en unos minutos.",
+} as const;
+
+/**
+ * «Aprobar» o «Rechazar» una publicación (PATCH /api/servicios/{id}/moderacion). Si sale bien, vuelve a la lista
+ * con un aviso arriba (?moderado=ID): la publicación ya no está entre las pendientes. Si no, devuelve el aviso
+ * para mostrarlo junto a los botones.
+ */
+export async function moderarPublicacion(
+  _estadoAnterior: EstadoFormulario<never>,
+  formData: FormData,
+): Promise<EstadoFormulario<never>> {
+  // El número del servicio viene en un campo oculto; la decisión, en el botón que se tocó.
+  const id = leerIdServicio(leerTexto(formData, "servicio"));
+  const decision = leerTexto(formData, "decision");
+  if (id === null || (decision !== "aprobar" && decision !== "rechazar")) {
+    return { mensaje: AVISOS_MODERACION.errorGeneral };
+  }
+
+  const token = await leerToken();
+  if (!token) redirect(`${RUTA_INGRESAR}?${new URLSearchParams({ volver: RUTA_MODERACION })}`);
+
+  const aprobar = decision === "aprobar";
+  const resultado = await moderarServicio(token, id, aprobar);
+  if (!resultado.ok) {
+    const { status, mensaje } = resultado.error;
+    // El token ya no sirve (por ejemplo, se reinició la base): a ingresar de nuevo, y después de vuelta acá.
+    if (status === 401) {
+      redirect(`${RUTA_INGRESAR}?${new URLSearchParams({ sesion: "vencida", volver: RUTA_MODERACION })}`);
+    }
+    if (status === 0) return { mensaje: AVISOS_MODERACION.sinConexion };
+    if (status === 403) return { mensaje: AVISOS_MODERACION.soloAdministradores };
+    // Acá no refrescamos la lista: la tarjeta desaparecería y, con ella, este aviso.
+    if (status === 404) return { mensaje: AVISOS_MODERACION.yaNoExiste };
+    console.error(`[SapucApp] PATCH /api/servicios/${id}/moderacion respondió ${status}: ${mensaje}`);
+    return { mensaje: AVISOS_MODERACION.errorGeneral };
+  }
+
+  // Cambió la lista de pendientes y la cantidad que muestra el inicio del administrador.
+  revalidatePath(RUTA_MODERACION);
+  revalidatePath(RUTA_INICIO);
+  // Si la aprobó, además ya aparece en el catálogo.
+  if (aprobar) revalidatePath(RUTA_SERVICIOS);
+  // replace: «Atrás» no vuelve a la lista de antes de decidir.
+  redirect(`${RUTA_MODERACION}?moderado=${id}`, RedirectType.replace);
 }
