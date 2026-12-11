@@ -9,8 +9,9 @@ import { RUTA_INICIO } from "@/lib/rutas";
 
 export const metadata: Metadata = { title: "Publicaciones para revisar" };
 
-// El encabezado, el título y la bajada no dependen de nadie: aparecen al instante.
-// La lista lee la sesión y la URL, así que va dentro de <Suspense> y llega enseguida después.
+// El logo del encabezado, el título y la bajada no dependen de nadie: aparecen al instante.
+// La lista lee la sesión y la URL, y el menú del encabezado lee la sesión: van dentro de <Suspense> y llegan
+// enseguida después.
 // El proxy ya manda al login a quien entra sin sesión (todo /admin está en RUTAS_PROTEGIDAS, en src/lib/rutas.ts).
 // Que la cuenta sea de administrador lo controla la lista: si no lo es, la manda a su inicio.
 export default function PaginaModeracion({ searchParams }: PageProps<"/admin/moderacion">) {

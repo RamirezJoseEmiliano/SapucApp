@@ -1,6 +1,5 @@
 import {
   CalendarCheck,
-  ClipboardCheck,
   ClipboardList,
   CircleCheck,
   Inbox,
@@ -76,7 +75,7 @@ const ACCESOS: Record<RolUsuario, Acceso[]> = {
     { href: RUTA_MIS_SERVICIOS, texto: "Mis servicios", icono: <ClipboardList aria-hidden /> },
   ],
   Administrador: [
-    { href: RUTA_MODERACION, texto: "Revisar publicaciones", icono: <ClipboardCheck aria-hidden /> },
+    { href: RUTA_MODERACION, texto: "Revisar publicaciones", icono: <ShieldCheck aria-hidden /> },
   ],
 };
 

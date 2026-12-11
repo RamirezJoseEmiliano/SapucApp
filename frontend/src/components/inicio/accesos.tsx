@@ -1,4 +1,4 @@
-import { ArrowRight, ClipboardCheck, Inbox } from "lucide-react";
+import { ArrowRight, Inbox, ShieldCheck } from "lucide-react";
 import { io } from "next/cache";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -162,14 +162,19 @@ async function PublicacionesParaRevisar() {
           </span>
         ) : (
           <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-durazno text-noche">
-            <ClipboardCheck className="size-6" />
+            <ShieldCheck className="size-6" />
           </span>
         )}
         <p className="text-xl leading-snug">{texto}</p>
       </div>
       <Link
         href={RUTA_MODERACION}
-        className={cn(buttonVariants({ variant: cantidad ? "default" : "outline", size: "xl" }), "max-sm:w-full")}
+        className={cn(
+          buttonVariants({ variant: cantidad ? "default" : "outline", size: "xl" }),
+          // Igual que en «Pedidos de reserva»: en celulares chicos el texto baja a otro renglón, así la tarjeta
+          // no queda más ancha que la pantalla.
+          "max-sm:h-auto max-sm:min-h-15 max-sm:w-full max-sm:py-2.5 max-sm:text-center max-sm:whitespace-normal",
+        )}
       >
         Revisar publicaciones
         <ArrowRight aria-hidden />

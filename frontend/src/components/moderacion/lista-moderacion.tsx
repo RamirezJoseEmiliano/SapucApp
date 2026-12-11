@@ -1,4 +1,4 @@
-import { CircleCheck, ClipboardCheck, Info, Search } from "lucide-react";
+import { CircleCheck, Info, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -64,7 +64,7 @@ export async function ListaModeracion({ searchParams }: { searchParams: Promise<
           className="flex flex-col items-start gap-4 rounded-3xl border-2 border-dashed border-input bg-card p-6 sm:p-10"
         >
           <span aria-hidden className="grid size-16 place-items-center rounded-2xl bg-sol text-noche">
-            <ClipboardCheck className="size-8" />
+            <ShieldCheck className="size-8" />
           </span>
           <h2 id="moderacion-vacia" className="font-display text-3xl font-semibold">
             No hay publicaciones para revisar
