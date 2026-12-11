@@ -13,6 +13,8 @@ export const RUTA_RESTABLECER_CONTRASENA = "/restablecer-contrasena";
 export const RUTA_INICIO = "/inicio";
 /** Catálogo de servicios. Es público: se puede mirar sin cuenta (como GET /api/servicios). */
 export const RUTA_SERVICIOS = "/servicios";
+/** Los mismos servicios del catálogo, en un mapa. También es público. */
+export const RUTA_MAPA = "/mapa";
 /** Los servicios del prestador logueado y el formulario para publicar uno nuevo. */
 export const RUTA_MIS_SERVICIOS = "/mis-servicios";
 export const RUTA_PUBLICAR_SERVICIO = "/mis-servicios/publicar";

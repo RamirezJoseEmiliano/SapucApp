@@ -1,6 +1,6 @@
-import { esCategoria } from "@/lib/categorias";
-import { esFechaValida } from "@/lib/fechas";
-import { RUTA_SERVICIOS } from "@/lib/rutas";
+import { CATEGORIAS, esCategoria } from "@/lib/categorias";
+import { esFechaValida, formatearDia } from "@/lib/fechas";
+import { RUTA_MAPA, RUTA_SERVICIOS } from "@/lib/rutas";
 import type { DisponibilidadDto, FiltrosCatalogo, ServicioDto } from "@/types/servicios";
 
 // Los filtros del catálogo viven en la URL: /servicios?categoria=Pena&zona=Goya&fecha=2027-01-15
@@ -44,9 +44,26 @@ export function consultaDeFiltros({ categoria, zona, fecha }: FiltrosCatalogo): 
   return texto ? `?${texto}` : "";
 }
 
+/**
+ * Lo que se está buscando, en palabras: "Peñas · en Goya · el sábado 9 de enero". Lo usan la lista y el mapa.
+ * `hoy` ("AAAA-MM-DD") sirve para saber si hace falta escribir el año de la fecha.
+ */
+export function resumirFiltros({ categoria, zona, fecha }: FiltrosCatalogo, hoy: string): string {
+  return [
+    categoria ? CATEGORIAS[categoria].plural : "Todos los servicios",
+    zona ? `en ${zona}` : "en toda Corrientes",
+    fecha ? `el ${formatearDia(fecha, hoy)}` : "cualquier día",
+  ].join(" · ");
+}
+
 /** El catálogo con esos filtros. Sin filtros: "/servicios". */
 export function urlCatalogo(filtros: FiltrosCatalogo = {}): string {
   return RUTA_SERVICIOS + consultaDeFiltros(filtros);
+}
+
+/** El mapa con esos filtros (los mismos del catálogo). Sin filtros: "/mapa". */
+export function urlMapa(filtros: FiltrosCatalogo = {}): string {
+  return RUTA_MAPA + consultaDeFiltros(filtros);
 }
 
 /**
