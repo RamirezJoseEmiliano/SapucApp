@@ -3,12 +3,14 @@ import { Suspense } from "react";
 
 import { EncabezadoCuenta } from "@/components/cuenta/encabezado-cuenta";
 import { Accesos, AccesosCargando } from "@/components/inicio/accesos";
+import { DatoCultural } from "@/components/inicio/dato-cultural";
 import { Saludo, SaludoCargando } from "@/components/inicio/saludo";
 
 export const metadata: Metadata = { title: "Inicio" };
 
-// Con Cache Components, todo lo que no depende del usuario (encabezado, dato cultural) se prerenderiza
-// y aparece al instante; lo que lee la sesión va dentro de <Suspense> y llega enseguida después.
+// Con Cache Components, todo lo que no depende del usuario (encabezado) se prerenderiza y aparece al instante;
+// lo que lee la sesión (saludo, accesos y el dato cultural, que es solo para turistas) va dentro de <Suspense>
+// y llega enseguida después.
 export default function PaginaInicio({ searchParams }: PageProps<"/inicio">) {
   return (
     <div className="flex min-h-dvh flex-col">
@@ -22,20 +24,18 @@ export default function PaginaInicio({ searchParams }: PageProps<"/inicio">) {
           <Saludo searchParams={searchParams} />
         </Suspense>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+        {/* En computadora, la tarjeta de accesos va en la columna principal. Si hay una segunda tarjeta (el dato
+            cultural, solo para turistas), se suma a la derecha con 24rem; si no, la de accesos ocupa todo el ancho. */}
+        <div className="grid gap-6 lg:grid-flow-col lg:grid-cols-[minmax(0,1fr)] lg:auto-cols-[minmax(0,24rem)]">
           <Suspense fallback={<AccesosCargando />}>
             <Accesos />
           </Suspense>
 
-          <section aria-labelledby="sabias-que" className="rounded-3xl bg-sol p-6 text-noche sm:p-8">
-            <h2 id="sabias-que" className="font-display text-3xl font-semibold">
-              ¿Sabías que…?
-            </h2>
-            <p className="mt-3 text-lg leading-relaxed">
-              Desde 2020, el chamamé es <strong>Patrimonio Cultural Inmaterial de la Humanidad</strong>{" "}
-              (UNESCO). Y su grito, el sapucay, puede ser de alegría, de pena o de coraje.
-            </p>
-          </section>
+          {/* Solo para turistas. Mientras carga no mostramos nada: a prestadores y administradores no les
+              aparece un cartel que después se va. */}
+          <Suspense fallback={null}>
+            <DatoCultural />
+          </Suspense>
         </div>
       </main>
     </div>
