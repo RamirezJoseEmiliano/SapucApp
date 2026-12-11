@@ -20,6 +20,11 @@ export const RUTA_PUBLICAR_SERVICIO = "/mis-servicios/publicar";
 export const RUTA_MIS_RESERVAS = "/mis-reservas";
 /** Los pedidos de reserva que recibió el prestador logueado, para confirmarlos o rechazarlos. */
 export const RUTA_SOLICITUDES = "/solicitudes";
+/**
+ * Moderación, para el administrador. La página todavía no existe (es tarea de Valentino): mientras tanto,
+ * el link del menú lleva a «página no encontrada».
+ */
+export const RUTA_MODERACION = "/admin/moderacion";
 
 /**
  * Páginas que necesitan sesión (también todo lo que cuelga de ellas: /mis-servicios/publicar).
