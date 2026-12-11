@@ -25,7 +25,7 @@ export const RUTA_SOLICITUDES = "/solicitudes";
  * lo controla cada página (y la API, que rechaza a cualquier otra).
  */
 export const RUTA_ADMIN = "/admin";
-/** Las publicaciones nuevas que esperan que el administrador las apruebe o las rechace. */
+/** Moderación, para el administrador: las publicaciones nuevas que esperan que las apruebe o las rechace. */
 export const RUTA_MODERACION = "/admin/moderacion";
 
 /**

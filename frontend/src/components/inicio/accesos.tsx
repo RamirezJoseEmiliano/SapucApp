@@ -116,7 +116,12 @@ async function PedidosParaResponder() {
       </div>
       <Link
         href={RUTA_SOLICITUDES}
-        className={cn(buttonVariants({ variant: cantidad ? "default" : "outline", size: "xl" }), "max-sm:w-full")}
+        className={cn(
+          buttonVariants({ variant: cantidad ? "default" : "outline", size: "xl" }),
+          // En celulares chicos el texto no entra en un renglón: lo dejamos bajar (como en el botón de WhatsApp)
+          // para que la tarjeta no quede más ancha que la pantalla.
+          "max-sm:h-auto max-sm:min-h-15 max-sm:w-full max-sm:py-2.5 max-sm:text-center max-sm:whitespace-normal",
+        )}
       >
         Ver solicitudes recibidas
         <ArrowRight aria-hidden />
