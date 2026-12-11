@@ -1,0 +1,290 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * ============================================================
+ *  Diseño "Sapucay": la noche de peña correntina.
+ *  Violeta noche + colores de chamamé (sol, coral, naranja, fucsia) sobre crema.
+ *  Todos los textos tienen contraste AAA (7:1 o más) medido con WCAG 2.
+ * ============================================================
+ */
+
+@custom-variant dark (&:is(.dark *));
+
+/* Tokens de shadcn/ui: los componentes de src/components/ui los usan con estos nombres. */
+:root {
+  --radius: 0.875rem;
+  --background: #fff8ef; /* crema */
+  --foreground: #2a1033; /* noche: 16.3:1 sobre crema */
+  --card: #ffffff;
+  --card-foreground: #2a1033;
+  --popover: #ffffff;
+  --popover-foreground: #2a1033;
+  --primary: #2a1033;
+  --primary-foreground: #fff8ef;
+  --secondary: #ffe9d6; /* durazno */
+  --secondary-foreground: #2a1033;
+  --muted: #f6ece1;
+  --muted-foreground: #4e3a55; /* texto de ayuda: 9.7:1 sobre crema */
+  --accent: #ffc247;
+  --accent-foreground: #2a1033;
+  --destructive: #9a1b14; /* errores: 7.8:1 sobre crema */
+  --border: #e3d3cb; /* líneas decorativas */
+  --input: #6f5b76; /* borde de los campos: 5.8:1 (pide 3:1) */
+  --ring: #2a1033;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+
+  /* Fuentes: las variables las crea next/font en layout.tsx */
+  --font-sans: var(--font-texto), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-titulos), ui-serif, Georgia, serif;
+}
+
+/* Colores de marca (se usan como clases: bg-noche, text-sol, etc.) */
+@theme {
+  --color-noche: #2a1033;
+  --color-noche-hover: #45204f;
+  --color-ciruela: #4b1c56;
+  --color-vino: #7a1743; /* texto de acento: 10.3:1 sobre blanco */
+  --color-fucsia: #c8245e;
+  --color-coral: #f25c45;
+  --color-naranja: #ff8a3d;
+  --color-sol: #ffc247; /* nunca como texto sobre fondo claro (1.5:1) */
+  --color-nacar: #fff3e0;
+  --color-crema: #fff8ef;
+  --color-durazno: #ffe9d6;
+  --color-lavanda: #ebdce8; /* texto sobre noche: 13:1 */
+  --color-error-suave: #fdedec; /* fondo del resumen de errores: el rojo encima da 7.3:1 */
+  --color-exito: #135c33;
+  --color-exito-suave: #e8f5ec;
+
+  /* Movimiento (pautas de Emil Kowalski): salida fuerte, nunca ease-in */
+  --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Foco de marca: anillo doble sol + noche. Se ve sobre crema, sobre blanco y sobre el violeta noche.
+   El outline transparente aparece en el modo de alto contraste de Windows (ahí no hay sombras). */
+@utility foco {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 3px var(--color-sol),
+    0 0 0 6px var(--color-noche);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 1.125rem; /* 18px de base: pensado para personas de 50 a 60 años */
+    line-height: 1.6;
+  }
+  /* Todo lo que se puede tocar con el teclado muestra el mismo foco, grueso y visible. */
+  :where(a, button, summary, input, [tabindex]):focus-visible {
+    @apply foco;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  fieldset {
+    min-inline-size: 0;
+  }
+  /* Fraunces con el eje SOFT al máximo: serif cálida, de bordes redondeados. */
+  .font-display {
+    font-variation-settings:
+      "SOFT" 100,
+      "WONK" 0;
+  }
+}
+
+/*
+ * ============================================================
+ *  Panel de marca de /ingresar y /registro (en computadora)
+ * ============================================================
+ *  El panel ocupa el alto de la pantalla y queda fijo al bajar. Para que el mosaico y la definición
+ *  de "sapucay" entren SIEMPRE completos, aunque la pantalla sea baja:
+ *  1. Los espacios y la frase grande se achican un poco según el alto de la pantalla
+ *     (clamp(mínimo, valor según la pantalla, máximo); 1dvh = 1% del alto de la pantalla).
+ *  2. El mosaico ocupa el lugar que queda. Su caja es un "contenedor de tamaño": adentro,
+ *     1cqh = 1% de su alto y 1cqw = 1% de su ancho. El mosaico mide min(todo el alto libre, 3/4 del ancho):
+ *     si sobra lugar, las teselas son cuadradas (como siempre); si falta, las filas se achican y cada
+ *     dibujo se recorta un poco (los SVG usan preserveAspectRatio="slice").
+ *  3. La definición achica su letra junto con su tesela (con un mínimo, para que se siga leyendo).
+ *  4. En pantallas bajísimas (36rem = 576px de alto o menos) ya no se puede achicar más sin que cueste
+ *     leer: el panel deja de estar fijo, mide lo que necesita y se ve completo bajando la página.
+ */
+@media (min-width: 64rem) {
+  .panel-marca {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .panel-marca-logo {
+    padding-top: clamp(1.25rem, 5.3dvh, 3rem);
+  }
+  .panel-marca-textos {
+    padding-top: clamp(1rem, 5.3dvh, 3rem);
+  }
+  .panel-marca-frase {
+    font-size: clamp(2.25rem, min(6.25dvh, 5.1vw), 3.5rem);
+  }
+  .panel-marca-bajada {
+    margin-top: clamp(0.75rem, 2.2dvh, 1.25rem);
+  }
+  .panel-marca-mosaico {
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end; /* el mosaico apoyado abajo, como siempre */
+  }
+  .panel-marca-mosaico .mosaico {
+    height: min(100cqh, 75cqw);
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+  .panel-marca-mosaico .mosaico > svg {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}
+
+@media (min-width: 64rem) and (max-height: 36rem) {
+  .panel-marca {
+    position: static;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .panel-marca-mosaico {
+    flex: 1 0 auto;
+    container-type: normal;
+  }
+  .panel-marca-mosaico .mosaico {
+    height: auto;
+    grid-template-rows: none;
+  }
+  .panel-marca-mosaico .mosaico > svg {
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+/* La tesela con la definición de "sapucay": su letra se achica si la tesela se achica. */
+.definicion-sapucay {
+  container-type: size;
+}
+.definicion-sapucay-palabra {
+  font-size: clamp(1.125rem, 21cqh, 1.75rem);
+}
+.definicion-sapucay-texto {
+  margin-top: clamp(0.25rem, 5cqh, 0.5rem);
+  font-size: clamp(1rem, 13.5cqh, 1.125rem); /* nunca menos de 16px */
+}
+
+/* Separador con forma de fuelle de acordeón (zigzag), entre los pasos del registro. */
+.separador-fuelle {
+  height: 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 9 6 3l6 6' fill='none' stroke='%23c9b3a9' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+}
+
+/*
+ * ============================================================
+ *  Movimiento: pocas animaciones, con propósito, una sola vez.
+ *  Los formularios NO se animan (no hacemos esperar a nadie).
+ * ============================================================
+ */
+
+/* El mosaico entra una sola vez, como bloque (no cada tesela por separado). */
+@keyframes mosaico-entra {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.mosaico {
+  animation: mosaico-entra 500ms var(--ease-salida) both;
+}
+
+/* El sapucay "suena" una vez: cada barra de la onda crece desde su centro, con demoras que se achican. */
+@keyframes barra-suena {
+  from {
+    transform: scaleY(0.2);
+  }
+}
+.barra-sapucay {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: barra-suena 320ms var(--ease-salida) both;
+  animation-delay: var(--demora, 0ms);
+}
+
+/* Avisos que aparecen después de enviar (resumen de errores, vista previa): entran suave para que se noten. */
+.aparece-suave {
+  transition:
+    opacity 200ms var(--ease-salida),
+    transform 200ms var(--ease-salida);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Quien pide menos movimiento: sin desplazamientos, solo fundidos cortos. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes aparece {
+    from {
+      opacity: 0;
+    }
+  }
+  .mosaico {
+    animation: aparece 200ms ease-out both;
+  }
+  .barra-sapucay {
+    animation: none;
+  }
+  .aparece-suave {
+    @starting-style {
+      transform: none;
+    }
+  }
+}

@@ -106,12 +106,22 @@ namespace SapucApp.Api
                     options.Password.RequireNonAlphanumeric = false;
                 })
                 .AddRoles<IdentityRole<int>>()              // habilita roles (Turista, Prestador, Administrador)
-                .AddEntityFrameworkStores<AppDbContext>();  // guarda usuarios y roles con nuestro DbContext
+                .AddEntityFrameworkStores<AppDbContext>()   // guarda usuarios y roles con nuestro DbContext
+                .AddDefaultTokenProviders();                // tokens de un solo uso, como el del link para cambiar la contraseña
+
+            // El link de "¿Olvidaste tu contraseña?" sirve 24 horas (lo dicen el mail y el front).
+            builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+                options.TokenLifespan = AuthService.DuracionLinkContrasena);
 
             builder.Services.AddScoped<AuthService>();
             builder.Services.AddScoped<UsuarioService>();
             builder.Services.AddScoped<ServicioService>();
             builder.Services.AddScoped<ReservaService>();
+
+            // Mails: por ahora se escriben en la consola de la API. Para mandarlos de verdad,
+            // se hace otra clase que implemente IEmailSender y se cambia solo esta línea.
+            // El link de los mails apunta a Frontend:Url (en desarrollo sale de launchSettings.json).
+            builder.Services.AddScoped<IEmailSender, ConsoleEmailSender>();
 
             // ===== CORS =====
             // Permite que el front (Next.js) llame a la API desde otro origen y mande cookies.
