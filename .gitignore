@@ -485,3 +485,5 @@ $RECYCLE.BIN/
 .agents/
 .claude/
 skills-lock.json
+
+azure-sapucapp.json
