@@ -480,3 +480,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Skills de Claude Code (locales)
+.agents/
+.claude/
+skills-lock.json

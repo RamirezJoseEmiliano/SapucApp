@@ -7,6 +7,7 @@ import {
   House,
   Inbox,
   type LucideIcon,
+  MapPinned,
   Menu,
   Plus,
   Search,
@@ -21,6 +22,7 @@ import { BotonSalir } from "@/components/cuenta/boton-salir";
 import { buttonVariants } from "@/components/ui/button";
 import {
   RUTA_INICIO,
+  RUTA_MAPA,
   RUTA_MIS_RESERVAS,
   RUTA_MIS_SERVICIOS,
   RUTA_MODERACION,
@@ -45,6 +47,7 @@ const ENLACES: Record<RolUsuario, Enlace[]> = {
   Turista: [
     INICIO,
     { href: RUTA_SERVICIOS, texto: "Buscar servicios", icono: Search },
+    { href: RUTA_MAPA, texto: "Mapa", icono: MapPinned },
     { href: RUTA_MIS_RESERVAS, texto: "Mis reservas", icono: CalendarCheck },
   ],
   Prestador: [
