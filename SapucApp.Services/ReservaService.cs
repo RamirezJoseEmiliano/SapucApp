@@ -20,7 +20,7 @@ public class ReservaService
     // ===== Crear (Turista). Queda Pendiente hasta que el prestador la confirme =====
     public async Task<(ReservaResponseDto? Data, ErrorResponseDto? Error)> CrearAsync(int turistaId, CrearReservaDto dto)
     {
-        var hoy = DateOnly.FromDateTime(DateTime.Now);
+        var hoy = FechaArgentina.Hoy;
         if (dto.Fecha < hoy)
         {
             return (null, Error(StatusCodes.Status400BadRequest, "No se puede reservar una fecha pasada."));
