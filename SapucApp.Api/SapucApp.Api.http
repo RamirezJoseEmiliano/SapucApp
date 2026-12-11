@@ -1,0 +1,156 @@
+@SapucApp.Api_HostAddress = http://localhost:5145
+
+### 1. Registrar Turista (esperado: 201 Created)
+POST {{SapucApp.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "nombre": "Turista Demo",
+  "email": "turista@example.test",
+  "password": "Demo-local-2026!",
+  "rol": 1
+}
+
+### 2. Registrar Prestador (esperado: 201 Created)
+POST {{SapucApp.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "nombre": "Prestador Demo",
+  "email": "prestador@example.test",
+  "password": "Demo-local-2026!",
+  "rol": 2,
+  "telefonoWhatsapp": "5493794112233"
+}
+
+### 3. Repetir email con mayúsculas (esperado: 409 Conflict)
+POST {{SapucApp.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "nombre": "Turista Duplicado",
+  "email": "TURISTA@EXAMPLE.TEST",
+  "password": "Demo-local-2026!",
+  "rol": 1
+}
+
+### 4. Intentar registro con rol Administrador (esperado: 400 Bad Request)
+POST {{SapucApp.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "nombre": "Admin Intruso",
+  "email": "intruso@example.test",
+  "password": "Demo-local-2026!",
+  "rol": 3
+}
+
+### 5. Login Turista (esperado: 200 OK)
+POST {{SapucApp.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "turista@example.test",
+  "password": "Demo-local-2026!"
+}
+
+### 6. Login Prestador (esperado: 200 OK)
+POST {{SapucApp.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "prestador@example.test",
+  "password": "Demo-local-2026!"
+}
+
+### 7. Login Administrador configurado en AdminSeed (esperado: 200 OK)
+POST {{SapucApp.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@sapucapp.com",
+  "password": "Admin-SapucApp-2026!"
+}
+
+### 8. Login con clave errónea (esperado: 401 Unauthorized)
+POST {{SapucApp.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "turista@example.test",
+  "password": "Clave-Incorrecta-999"
+}
+
+### 9. Login de cuenta suspendida con clave válida (esperado: 403 Forbidden)
+# Precondición en SQL Server:
+# UPDATE [Usuario] SET [EstadoCuenta] = 3 WHERE [Email] = 'turista@example.test';
+# (Luego de probar, restaurar con: UPDATE [Usuario] SET [EstadoCuenta] = 1 WHERE [Email] = 'turista@example.test';)
+POST {{SapucApp.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "turista@example.test",
+  "password": "Demo-local-2026!"
+}
+
+### [PENDIENTE DE CONTROLADOR - hoy devuelve 404] Listar servicios aprobados
+GET {{SapucApp.Api_HostAddress}}/api/servicios
+Accept: application/json
+
+### [PENDIENTE DE CONTROLADOR - hoy devuelve 404] Listar reservas del turista
+GET {{SapucApp.Api_HostAddress}}/api/reservas/mis-reservas
+Accept:
+application/json
+
+### 10. Login para obtener token
+# @name login
+POST {{SapucApp.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "turista@example.test",
+  "password": "Demo-local-2026!"
+}
+
+### 11. Mi perfil con token (esperado: 200 OK) - mandá primero la 10
+GET {{SapucApp.Api_HostAddress}}/api/users/me
+Authorization: Bearer {{login.response.body.$.token}}
+
+### 12. Mi perfil sin token (esperado: 401 Unauthorized)
+GET {{SapucApp.Api_HostAddress}}/api/users/me
+
+### 13. Olvidé mi contraseña (esperado: 200 OK) - el mail con el link aparece en la consola de la API
+POST {{SapucApp.Api_HostAddress}}/api/auth/olvide-contrasena
+Content-Type: application/json
+
+{
+  "email": "turista@example.test"
+}
+
+### 14. Olvidé mi contraseña con un email sin cuenta (esperado: 200 OK, el mismo mensaje que la 13)
+POST {{SapucApp.Api_HostAddress}}/api/auth/olvide-contrasena
+Content-Type: application/json
+
+{
+  "email": "nadie@example.test"
+}
+
+### 15. Crear la contraseña nueva (esperado: 200 OK) - pegá el token del link que apareció en la consola con la 13
+POST {{SapucApp.Api_HostAddress}}/api/auth/restablecer-contrasena
+Content-Type: application/json
+
+{
+  "email": "turista@example.test",
+  "token": "PEGAR-ACA-EL-TOKEN-DEL-LINK",
+  "nuevaPassword": "Nueva-clave-2026"
+}
+
+### 16. Link que ya no sirve: token inventado, o mandar otra vez la 15 (esperado: 410 Gone)
+POST {{SapucApp.Api_HostAddress}}/api/auth/restablecer-contrasena
+Content-Type: application/json
+
+{
+  "email": "turista@example.test",
+  "token": "token-que-no-sirve",
+  "nuevaPassword": "Otra-clave-2026"
+}
