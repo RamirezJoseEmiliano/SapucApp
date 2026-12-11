@@ -111,10 +111,28 @@ namespace SapucApp.Api
             builder.Services.AddScoped<ServicioService>();
             builder.Services.AddScoped<ReservaService>();
 
-            // Mails: por ahora se escriben en la consola de la API. Para mandarlos de verdad,
-            // se hace otra clase que implemente IEmailSender y se cambia solo esta línea.
+            // ===== Mails =====
+            // Si está configurado Smtp:User, los mails salen de verdad por SMTP (Gmail) con SmtpEmailSender.
+            // Si no, se siguen escribiendo en la consola de la API (ConsoleEmailSender): así, a quien no
+            // configuró el SMTP no se le rompe nada.
+            // Host, Port y FromName están en appsettings.json. User y Password son secretos y NUNCA van en el repo:
+            // en local se cargan con user-secrets y en Azure con variables de entorno (Smtp__User, Smtp__Password).
             // El link de los mails apunta a Frontend:Url (en desarrollo sale de launchSettings.json).
-            builder.Services.AddScoped<IEmailSender, ConsoleEmailSender>();
+            var smtp = builder.Configuration.GetSection("Smtp");
+            if (string.IsNullOrWhiteSpace(smtp["User"]))
+            {
+                builder.Services.AddScoped<IEmailSender, ConsoleEmailSender>();
+            }
+            else
+            {
+                builder.Services.Configure<SmtpOptions>(smtp);
+                builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+            }
+
+            // Los mails no se mandan durante el pedido HTTP: se dejan en ColaDeMails (una sola para toda
+            // la API) y EnvioDeMailsEnSegundoPlano los manda después, así la respuesta no espera a Gmail.
+            builder.Services.AddSingleton<ColaDeMails>();
+            builder.Services.AddHostedService<EnvioDeMailsEnSegundoPlano>();
 
             // ===== CORS =====
             // Permite que el front (Next.js) llame a la API desde otro origen y mande cookies.

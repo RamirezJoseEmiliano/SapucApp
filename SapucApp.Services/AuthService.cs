@@ -1,4 +1,5 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
+using System.Net;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Http;
@@ -27,18 +28,18 @@ public class AuthService
     // UserManager es la clase de Identity para crear, buscar y validar usuarios.
     private readonly UserManager<Usuario> _userManager;
     private readonly IConfiguration _config;
-    private readonly IEmailSender _emailSender;
+    private readonly ColaDeMails _colaDeMails;
     private readonly ILogger<AuthService> _logger;
 
     public AuthService(
         UserManager<Usuario> userManager,
         IConfiguration config,
-        IEmailSender emailSender,
+        ColaDeMails colaDeMails,
         ILogger<AuthService> logger)
     {
         _userManager = userManager;
         _config = config;
-        _emailSender = emailSender;
+        _colaDeMails = colaDeMails;
         _logger = logger;
     }
 
@@ -157,14 +158,20 @@ public class AuthService
             var tokenParaUrl = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
             var link = $"{urlFront}/restablecer-contrasena?email={Uri.EscapeDataString(usuario.Email)}&token={tokenParaUrl}";
 
-            await _emailSender.EnviarAsync(
+            // El mail no se manda acá: queda en la cola y respondemos enseguida. Lo manda después
+            // EnvioDeMailsEnSegundoPlano. Si esperáramos a Gmail (unos segundos), esa demora delataría
+            // qué emails tienen cuenta, porque sin cuenta la respuesta sale al instante.
+            _colaDeMails.Encolar(new MailPendiente(
                 usuario.Email,
                 "Creá tu contraseña nueva de SapucApp",
-                ArmarMailContrasena(usuario.Nombre, link));
+                ArmarMailContrasena(usuario.Nombre, link),
+                ArmarMailContrasenaHtml(usuario.Nombre, link)));
         }
         catch (Exception ex)
         {
-            // Si falla, tampoco lo avisamos: con un error distinto se sabría que el email tiene cuenta.
+            // Si algo falla acá (por ejemplo, la cola está llena), queda en el log y respondemos 200 igual:
+            // con un error distinto se sabría que el email tiene cuenta.
+            // Los errores del envío por SMTP pasan después y los registra EnvioDeMailsEnSegundoPlano.
             _logger.LogError(ex, "No se pudo enviar el link para cambiar la contraseña.");
         }
 
@@ -230,6 +237,37 @@ public class AuthService
 
         Si no lo pediste vos, no hagas nada: tu contraseña sigue siendo la misma.
         """;
+
+    // El mismo mail en HTML: un botón con el link y el aviso de cuánto dura.
+    // Los estilos van dentro de cada etiqueta (style="...") porque muchos programas de mail ignoran
+    // los demás. Los colores son los del front: violeta noche sobre crema.
+    private static string ArmarMailContrasenaHtml(string nombre, string link)
+    {
+        // HtmlEncode hace que el nombre (lo escribe cada usuario) se vea tal cual y no pueda meter HTML
+        // en el mail. El link también pasa por acá porque lleva "&" entre los datos.
+        var nombreHtml = WebUtility.HtmlEncode(nombre);
+        var linkHtml = WebUtility.HtmlEncode(link);
+
+        return $"""
+            <!DOCTYPE html>
+            <html lang="es">
+            <body style="margin:0; padding:24px; background-color:#fff8ef; color:#2a1033; font-family:Arial, Helvetica, sans-serif; font-size:16px; line-height:1.5;">
+              <div style="max-width:480px; margin:0 auto; padding:24px; background-color:#ffffff; border-radius:12px;">
+                <p style="margin:0 0 16px; font-size:22px; font-weight:bold;">SapucApp</p>
+                <p>Hola, {nombreHtml}:</p>
+                <p>Pediste crear una contraseña nueva para tu cuenta de SapucApp.</p>
+                <p style="margin:24px 0;">
+                  <a href="{linkHtml}" style="display:inline-block; padding:12px 20px; background-color:#2a1033; color:#fff8ef; text-decoration:none; font-weight:bold; border-radius:8px;">Crear contraseña nueva</a>
+                </p>
+                <p><strong>El link sirve por {DuracionLinkContrasena.TotalHours} horas y una sola vez.</strong></p>
+                <p style="font-size:14px; color:#4e3a55;">Si el botón no funciona, copiá este link en el navegador:<br>
+                  <a href="{linkHtml}" style="color:#2a1033; word-break:break-all;">{linkHtml}</a></p>
+                <p style="font-size:14px; color:#4e3a55;">Si no lo pediste vos, no hagas nada: tu contraseña sigue siendo la misma.</p>
+              </div>
+            </body>
+            </html>
+            """;
+    }
 
     private async Task<AuthResponseDto> ArmarRespuestaAsync(Usuario usuario)
     {
