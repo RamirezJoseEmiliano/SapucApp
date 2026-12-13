@@ -4,7 +4,6 @@ import type { CategoriaServicio } from "@/types/servicios";
 
 // Cómo se muestra cada categoría. La API manda "Pena" y "Guia" (sin ñ ni tilde, como el enum de C#);
 // a la persona siempre le mostramos "Peña" y "Guía".
-// Los íconos son los mismos que usa "Lo que se viene" en /inicio.
 
 interface DatosCategoria {
   /** Para una tarjeta: "Peña". */

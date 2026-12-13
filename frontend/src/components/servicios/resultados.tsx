@@ -1,12 +1,19 @@
-import { Info, SearchX } from "lucide-react";
+import { Info, MapPinned, SearchX } from "lucide-react";
 import { io } from "next/cache";
 import Link from "next/link";
 
 import { AvisoSinConexion } from "@/components/cuenta/avisos";
 import { TarjetaServicio } from "@/components/servicios/tarjeta-servicio";
 import { buttonVariants } from "@/components/ui/button";
-import { CATEGORIAS } from "@/lib/categorias";
-import { consultaDeFiltros, hayFiltros, leerFiltros, urlCatalogo, type ParametrosUrl } from "@/lib/catalogo";
+import {
+  consultaDeFiltros,
+  hayFiltros,
+  leerFiltros,
+  resumirFiltros,
+  urlCatalogo,
+  urlMapa,
+  type ParametrosUrl,
+} from "@/lib/catalogo";
 import { formatearDia, hoyEnArgentina } from "@/lib/fechas";
 import { RUTA_SERVICIOS } from "@/lib/rutas";
 import { cn } from "@/lib/utils";
@@ -56,14 +63,26 @@ export async function Resultados({ searchParams }: { searchParams: Promise<Param
         </p>
       )}
 
-      {/* role="status": después de buscar, el lector de pantalla lee cuántos servicios encontramos. */}
-      <div role="status" className="flex flex-col gap-1">
-        <h2 id={idTitulo} className="font-display text-3xl leading-tight font-semibold">
-          {cantidad === 0
-            ? "No encontramos servicios"
-            : `Encontramos ${cantidad} ${cantidad === 1 ? "servicio" : "servicios"}`}
-        </h2>
-        <p className="text-xl text-pretty text-muted-foreground">{describirBusqueda(filtros, hoy)}</p>
+      {/* Cuántos encontramos y, si hay alguno, el botón para verlos en el mapa (en computadora, a la derecha). */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        {/* role="status": después de buscar, el lector de pantalla lee cuántos servicios encontramos. */}
+        <div role="status" className="flex flex-col gap-1">
+          <h2 id={idTitulo} className="font-display text-3xl leading-tight font-semibold">
+            {cantidad === 0
+              ? "No encontramos servicios"
+              : `Encontramos ${cantidad} ${cantidad === 1 ? "servicio" : "servicios"}`}
+          </h2>
+          <p className="text-xl text-pretty text-muted-foreground">{describirBusqueda(filtros, hoy)}</p>
+        </div>
+        {cantidad > 0 && (
+          <Link
+            href={urlMapa(filtros)}
+            className={cn(buttonVariants({ variant: "outline", size: "lg" }), "self-start max-sm:w-full lg:self-auto")}
+          >
+            <MapPinned aria-hidden />
+            Ver en el mapa
+          </Link>
+        )}
       </div>
 
       {cantidad === 0 ? (
@@ -89,17 +108,12 @@ function conLugarPrimero(servicios: ServicioDto[], fecha: string | undefined): S
   return [...servicios].sort((a, b) => sinLugar(a) - sinLugar(b));
 }
 
-/** "Peñas · en Goya · el sábado 9 de enero". Sin filtros: todo, de la A a la Z. */
-function describirBusqueda({ categoria, zona, fecha }: FiltrosCatalogo, hoy: string): string {
-  if (!categoria && !zona && !fecha) return "Todos los servicios publicados, de la A a la Z.";
+/** "Buscaste: Peñas · en Goya · el sábado 9 de enero." Sin filtros: todo, de la A a la Z. */
+function describirBusqueda(filtros: FiltrosCatalogo, hoy: string): string {
+  if (!hayFiltros(filtros)) return "Todos los servicios publicados, de la A a la Z.";
 
-  const partes = [
-    categoria ? CATEGORIAS[categoria].plural : "Todos los servicios",
-    zona ? `en ${zona}` : "en toda Corrientes",
-    fecha ? `el ${formatearDia(fecha, hoy)}` : "cualquier día",
-  ];
-  const aviso = fecha ? " Primero los que tienen lugar ese día." : "";
-  return `Buscaste: ${partes.join(" · ")}.${aviso}`;
+  const aviso = filtros.fecha ? " Primero los que tienen lugar ese día." : "";
+  return `Buscaste: ${resumirFiltros(filtros, hoy)}.${aviso}`;
 }
 
 /** Sin resultados: qué probar. Si se combinaron varios filtros, ofrecemos sacar de a uno. */
@@ -152,13 +166,17 @@ function SinResultados({ filtros }: { filtros: FiltrosCatalogo }) {
 export function ResultadosCargando() {
   return (
     <div aria-busy="true" className="flex flex-col gap-6">
-      <p role="status" className="flex min-h-[4.75rem] items-center gap-3 text-xl">
-        <span
-          aria-hidden
-          className="size-6 animate-spin rounded-full border-3 border-input/40 border-t-noche motion-reduce:animate-none"
-        />
-        Buscando servicios…
-      </p>
+      <div className="flex flex-col gap-4">
+        <p role="status" className="flex min-h-[4.75rem] items-center gap-3 text-xl">
+          <span
+            aria-hidden
+            className="size-6 animate-spin rounded-full border-3 border-input/40 border-t-noche motion-reduce:animate-none"
+          />
+          Buscando servicios…
+        </p>
+        {/* El lugar del botón «Ver en el mapa», que en celular y tablet va debajo del título: así la lista no salta. */}
+        <span aria-hidden className="h-12 lg:hidden" />
+      </div>
       <ul aria-hidden className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {[1, 2, 3].map((numero) => (
           <li key={numero} className="overflow-hidden rounded-3xl border-2 border-border bg-card">

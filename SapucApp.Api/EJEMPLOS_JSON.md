@@ -121,7 +121,12 @@ El registro público solo acepta `rol` 1 (Turista) o 2 (Prestador). El administr
 
 ### `POST /api/auth/olvide-contrasena` → `200 OK` 🔀
 
-«¿Olvidaste tu contraseña?». Si el email es de una cuenta, la API genera un token con Identity (`GeneratePasswordResetTokenAsync`) y manda un mail con el link usando `IEmailSender`. Por ahora la implementación es `ConsoleEmailSender`: el mail **se escribe en la consola de la API** (de ahí se copia el link para probar).
+«¿Olvidaste tu contraseña?». Si el email es de una cuenta, la API genera un token con Identity (`GeneratePasswordResetTokenAsync`) y manda un mail con el link usando `IEmailSender`. Program.cs elige cómo:
+
+- Si está configurado `Smtp:User`, el mail **sale de verdad por SMTP** (Gmail) con `SmtpEmailSender`, en HTML y en texto.
+- Si no, usa `ConsoleEmailSender`: el mail **se escribe en la consola de la API** (de ahí se copia el link para probar).
+
+El mail se manda **en segundo plano**: la API responde enseguida y el envío sigue después (así la demora de Gmail no delata qué emails tienen cuenta). Si el mail no se puede mandar (por ejemplo, Gmail rechaza la clave), el error queda en el log de la API; la respuesta ya fue el mismo `200`.
 
 ```json
 {
@@ -140,6 +145,8 @@ Responde **siempre `200` con el mismo mensaje**, exista o no la cuenta, para no 
 El link lleva al front: `{Frontend:Url}/restablecer-contrasena?email=...&token=...`. El token va en Base64Url (sin `+`, `/` ni `=`, que se rompen en una URL) y sirve **24 horas y una sola vez**.
 
 `Frontend:Url` sale de la configuración y nunca del pedido (si no, alguien podría hacer que el mail lleve a otra página). En desarrollo viene de `launchSettings.json` (`http://localhost:3000`); en el deploy hay que cargar la variable de entorno `Frontend__Url`.
+
+Para que en el deploy los mails salgan de verdad, también hay que cargar `Smtp__User` (la cuenta de Gmail) y `Smtp__Password` (su clave de aplicación). `Host`, `Port` y `FromName` ya vienen en `appsettings.json`. En local, `User` y `Password` se cargan con `dotnet user-secrets`, nunca en el repo.
 
 | Código | Cuándo |
 | --- | --- |

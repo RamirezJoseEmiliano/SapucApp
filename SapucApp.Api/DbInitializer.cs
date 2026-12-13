@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using SapucApp.Data;
 using SapucApp.Entities.Enums;
 using SapucApp.Entities.Models;
 using SapucApp.Services;
@@ -28,6 +30,11 @@ public static class DbInitializer
         var logger = scope.ServiceProvider
             .GetRequiredService<ILoggerFactory>()
             .CreateLogger("DbInitializer");
+
+        // 0) Migraciones: crea o actualiza las tablas si faltan (por ejemplo, en la base de Azure).
+        //    Si ya están todas aplicadas, no hace nada.
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db.Database.MigrateAsync();
 
         await CrearRolesAsync(roleManager);
         await CrearAdminAsync(userManager, config, logger);

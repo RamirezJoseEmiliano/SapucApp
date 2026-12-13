@@ -81,7 +81,7 @@ public class ServicioService
                 "El título, la descripción y la zona no pueden estar vacíos."));
         }
 
-        var hoy = DateOnly.FromDateTime(DateTime.Now);
+        var hoy = FechaArgentina.Hoy;
         if (dto.Disponibilidades.Any(d => d.Fecha < hoy))
         {
             return (null, Error(StatusCodes.Status400BadRequest,

@@ -35,7 +35,7 @@ src/
 │   └── validaciones.ts       Reglas de los formularios (navegador y servidor) y WhatsApp
 ├── hooks/use-errores-formulario.ts   Qué error mostrar en cada campo y a dónde llevar el foco
 ├── components/acceso/        Formularios y piezas de las pantallas de ingreso y registro
-├── components/inicio/        Saludo y "Lo que se viene" de /inicio
+├── components/inicio/        Saludo y accesos de /inicio (según el tipo de cuenta)
 ├── components/marca/         Logo y teselas del mosaico "Sapucay" (SVG hechos a mano)
 ├── components/ui/            Componentes de shadcn/ui (adaptados: más grandes y legibles)
 └── app/

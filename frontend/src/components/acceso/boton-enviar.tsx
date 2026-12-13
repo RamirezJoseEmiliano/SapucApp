@@ -19,7 +19,14 @@ interface BotonEnviarProps {
  */
 export function BotonEnviar({ enviando, children, textoEnviando }: BotonEnviarProps) {
   return (
-    <Button type="submit" size="xl" aria-disabled={enviando} className="w-full">
+    <Button
+      type="submit"
+      size="xl"
+      aria-disabled={enviando}
+      // En celulares chicos, un texto largo («Ingresar para reservar») baja a otro renglón en vez de ensanchar la
+      // tarjeta y salirse del margen. Con menos relleno a los costados, a 360px todavía entra en uno.
+      className="w-full max-sm:h-auto max-sm:min-h-15 max-sm:px-4 max-sm:py-2.5 max-sm:text-center max-sm:whitespace-normal"
+    >
       {enviando ? (
         <>
           <Spinner aria-hidden className="size-6" />

@@ -25,6 +25,7 @@ import {
   RUTA_INICIO,
   RUTA_MIS_RESERVAS,
   RUTA_MIS_SERVICIOS,
+  RUTA_MODERACION,
   RUTA_PUBLICAR_SERVICIO,
   RUTA_SERVICIOS,
   RUTA_SOLICITUDES,
@@ -52,7 +53,7 @@ const CUENTA: Record<RolUsuario, { nombre: string; icono: React.ReactNode; texto
   Administrador: {
     nombre: "Cuenta de administrador",
     icono: <ShieldCheck aria-hidden className="size-5" />,
-    texto: "Desde acá vas a poder revisar las publicaciones y las cuentas para que todo esté en orden.",
+    texto: "Desde acá podés revisar las publicaciones para que todo esté en orden.",
   },
 };
 
@@ -73,8 +74,9 @@ const ACCESOS: Record<RolUsuario, Acceso[]> = {
     { href: RUTA_SOLICITUDES, texto: "Solicitudes recibidas", icono: <Inbox aria-hidden /> },
     { href: RUTA_MIS_SERVICIOS, texto: "Mis servicios", icono: <ClipboardList aria-hidden /> },
   ],
-  // Lo del administrador todavía no está: por ahora no tiene botones.
-  Administrador: [],
+  Administrador: [
+    { href: RUTA_MODERACION, texto: "Revisar publicaciones", icono: <ShieldCheck aria-hidden /> },
+  ],
 };
 
 /**
